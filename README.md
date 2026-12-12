@@ -1,0 +1,60 @@
+# Livro de Receitas
+
+Site de receitas com tema escuro, feito em HTML, CSS e JavaScript puro. Não precisa de instalação nem de servidor: abra o `index.html` no navegador.
+
+## Recursos
+
+- Índice por **tipo de comida** (massas, pães, bolos, assados...) em uma barra de ícones, como no iFood
+- Filtro por **país e região** (ex.: Brasil → Nordeste), com contagem de pratos
+- Filtro por **sabor** (doce/salgado), **tipo** (refeição, lanche, café da manhã, petisco...) e **tempo de preparo**
+- Busca por nome, ingrediente, país ou região
+- **Foto do prato**: clique, arraste o arquivo ou cole com Ctrl+V. A foto é reduzida para no máximo 1000 px para economizar espaço
+- Favoritos, ordenação, impressão da receita
+- Ao criar uma receita com filtros ativos, o formulário já vem preenchido com o país, região e tipo selecionados (ajuda a cadastrar muitos pratos seguidos)
+- Rolagem infinita: aguenta milhares de receitas
+
+## Onde ficam os dados
+
+As receitas ficam salvas no **próprio navegador** (IndexedDB). Por isso:
+
+- Use **Backup → Exportar** de vez em quando para não perder nada.
+- Para usar em outro computador ou navegador, exporte aqui e importe lá.
+- Limpar os dados do navegador apaga as receitas.
+
+## Importar muitas receitas de uma vez
+
+Em **Backup → Importar**, use um arquivo `.json` neste formato:
+
+```json
+{
+  "receitas": [
+    {
+      "nome": "Baião de dois",
+      "categoria": "arroz",
+      "refeicao": "refeicao",
+      "sabor": "salgado",
+      "pais": "Brasil",
+      "regiao": "Nordeste",
+      "tempo": 60,
+      "porcoes": 6,
+      "dificuldade": "fácil",
+      "ingredientes": ["2 xícaras de arroz", "2 xícaras de feijão-de-corda", "200 g de queijo coalho"],
+      "preparo": ["Cozinhe o feijão.", "Junte o arroz.", "Finalize com o queijo."],
+      "notas": "",
+      "imagem": "https://exemplo.com/foto.jpg"
+    }
+  ]
+}
+```
+
+Só `nome` e `pais` são obrigatórios. Valores aceitos:
+
+- `categoria`: massas, paes, bolos, assados, carnes, aves, peixes, sopas, arroz, saladas, vegetariano, salgados, lanches, tortas, doces, sobremesas, molhos, bebidas, outros
+- `refeicao`: refeicao, lanche, cafe, petisco, sobremesa, bebida, acompanhamento
+- `sabor`: doce ou salgado
+
+Para adicionar categorias, países ou regiões novas, edite `js/dados.js`.
+
+## Publicar na internet
+
+Por ser um site estático, dá para publicar de graça no GitHub Pages (Settings → Pages → branch). Lembre que as receitas continuam salvas no navegador de quem acessa; para todos verem as mesmas receitas seria preciso um banco de dados online.

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Livro de Receitas</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-linha">
+      <h1 class="marca">🍳 <span>Livro de Receitas</span></h1>
+      <div class="busca">
+        <input id="busca" type="search" placeholder="Buscar prato, ingrediente, país..." autocomplete="off">
+      </div>
+      <div class="acoes-topo">
+        <button id="btn-menu" class="btn btn-fantasma so-mobile" aria-label="Filtros">☰ Filtros</button>
+        <button id="btn-backup" class="btn btn-fantasma" title="Exportar / importar">⇅ Backup</button>
+        <button id="btn-nova" class="btn btn-primario">+ Nova receita</button>
+      </div>
+    </div>
+    <nav id="categorias" class="categorias" aria-label="Tipo de comida"></nav>
+  </header>
+
+  <div class="layout">
+    <aside id="lateral" class="lateral">
+      <div class="lateral-cab so-mobile">
+        <strong>Filtros</strong>
+        <button id="fechar-lateral" class="btn-x" aria-label="Fechar">×</button>
+      </div>
+
+      <section class="filtro">
+        <h3>Sabor</h3>
+        <div id="f-sabor" class="segmentado"></div>
+      </section>
+
+      <section class="filtro">
+        <h3>Tipo</h3>
+        <div id="f-refeicao" class="pilulas"></div>
+      </section>
+
+      <section class="filtro">
+        <h3>País / Região</h3>
+        <input id="busca-pais" class="campo campo-pequeno" type="search" placeholder="Filtrar países...">
+        <ul id="f-paises" class="lista-paises"></ul>
+      </section>
+
+      <section class="filtro">
+        <h3>Tempo de preparo</h3>
+        <div id="f-tempo" class="pilulas"></div>
+      </section>
+
+      <section class="filtro">
+        <label class="check"><input type="checkbox" id="f-favoritos"> ★ Só favoritos</label>
+        <label class="check"><input type="checkbox" id="f-com-foto"> 📷 Só com foto</label>
+      </section>
+
+      <button id="limpar-filtros" class="btn btn-fantasma largura-total">Limpar filtros</button>
+    </aside>
+
+    <main class="conteudo">
+      <div class="barra-resultado">
+        <div id="contador" class="contador"></div>
+        <div id="chips-ativos" class="chips-ativos"></div>
+        <select id="ordenar" class="campo campo-pequeno" aria-label="Ordenar">
+          <option value="recentes">Mais recentes</option>
+          <option value="az">Nome (A–Z)</option>
+          <option value="za">Nome (Z–A)</option>
+          <option value="tempo">Mais rápidas</option>
+          <option value="pais">País</option>
+        </select>
+      </div>
+      <div id="grade" class="grade"></div>
+      <div id="vazio" class="vazio" hidden>
+        <div class="vazio-icone">🍽️</div>
+        <p>Nenhuma receita encontrada com esses filtros.</p>
+        <button class="btn btn-primario" data-acao="nova">+ Adicionar receita</button>
+      </div>
+      <div id="sentinela" class="sentinela"></div>
+    </main>
+  </div>
+
+  <!-- Detalhe -->
+  <dialog id="dlg-detalhe" class="dialogo dialogo-largo"></dialog>
+
+  <!-- Formulário -->
+  <dialog id="dlg-form" class="dialogo dialogo-largo">
+    <form id="form-receita" method="dialog" autocomplete="off">
+      <div class="dlg-cab">
+        <h2 id="form-titulo">Nova receita</h2>
+        <button type="button" class="btn-x" data-fechar aria-label="Fechar">×</button>
+      </div>
+      <div class="dlg-corpo form-grade">
+        <div class="area-imagem">
+          <label id="zona-imagem" class="zona-imagem" tabindex="0">
+            <input id="input-imagem" type="file" accept="image/*" hidden>
+            <img id="preview-imagem" alt="" hidden>
+            <span class="zona-texto">📷<br>Clique, arraste ou cole (Ctrl+V)<br><small>uma foto do prato</small></span>
+          </label>
+          <div class="linha-botoes">
+            <input id="url-imagem" class="campo campo-pequeno" type="url" placeholder="...ou cole o link de uma imagem">
+            <button type="button" id="remover-imagem" class="btn btn-fantasma btn-pequeno" hidden>Remover</button>
+          </div>
+        </div>
+
+        <div class="campos">
+          <label class="rotulo">Nome do prato *
+            <input name="nome" class="campo" required maxlength="120">
+          </label>
+          <div class="duas-col">
+            <label class="rotulo">Tipo de comida *
+              <select name="categoria" class="campo" required></select>
+            </label>
+            <label class="rotulo">Tipo
+              <select name="refeicao" class="campo"></select>
+            </label>
+          </div>
+          <div class="duas-col">
+            <label class="rotulo">País *
+              <input name="pais" class="campo" list="lista-paises" required placeholder="Ex.: Brasil">
+            </label>
+            <label class="rotulo">Região / Estado
+              <input name="regiao" class="campo" list="lista-regioes" placeholder="Ex.: Nordeste">
+            </label>
+          </div>
+          <div class="duas-col">
+            <div class="rotulo">Sabor
+              <div class="segmentado" id="form-sabor">
+                <label><input type="radio" name="sabor" value="salgado" checked><span>🧂 Salgado</span></label>
+                <label><input type="radio" name="sabor" value="doce"><span>🍬 Doce</span></label>
+              </div>
+            </div>
+            <label class="rotulo">Dificuldade
+              <select name="dificuldade" class="campo">
+                <option value="fácil">Fácil</option>
+                <option value="média">Média</option>
+                <option value="difícil">Difícil</option>
+              </select>
+            </label>
+          </div>
+          <div class="duas-col">
+            <label class="rotulo">Tempo (minutos)
+              <input name="tempo" class="campo" type="number" min="0" step="5">
+            </label>
+            <label class="rotulo">Porções
+              <input name="porcoes" class="campo" type="number" min="1">
+            </label>
+          </div>
+        </div>
+
+        <label class="rotulo col-cheia">Ingredientes <small>(um por linha)</small>
+          <textarea name="ingredientes" class="campo" rows="7" placeholder="500 g de farinha&#10;2 ovos&#10;..."></textarea>
+        </label>
+        <label class="rotulo col-cheia">Modo de preparo <small>(um passo por linha)</small>
+          <textarea name="preparo" class="campo" rows="7" placeholder="Misture os secos.&#10;Adicione os ovos.&#10;..."></textarea>
+        </label>
+        <label class="rotulo col-cheia">Observações / dicas
+          <textarea name="notas" class="campo" rows="2"></textarea>
+        </label>
+      </div>
+      <div class="dlg-rodape">
+        <button type="button" id="btn-excluir" class="btn btn-perigo" hidden>Excluir</button>
+        <span class="espaco"></span>
+        <button type="button" class="btn btn-fantasma" data-fechar>Cancelar</button>
+        <button type="submit" class="btn btn-primario">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Backup -->
+  <dialog id="dlg-backup" class="dialogo">
+    <div class="dlg-cab">
+      <h2>Backup</h2>
+      <button type="button" class="btn-x" data-fechar aria-label="Fechar">×</button>
+    </div>
+    <div class="dlg-corpo">
+      <p class="texto-suave">As receitas ficam salvas neste navegador. Exporte de vez em quando para não perder nada, ou para levar para outro computador.</p>
+      <div class="pilha">
+        <button id="exportar" class="btn btn-primario">⬇ Exportar tudo (.json)</button>
+        <label class="btn btn-fantasma">⬆ Importar arquivo .json
+          <input id="importar" type="file" accept="application/json,.json" hidden>
+        </label>
+        <label class="check"><input type="checkbox" id="importar-substituir"> Substituir tudo ao importar (senão, mescla)</label>
+      </div>
+      <p id="info-armazenamento" class="texto-suave pequeno"></p>
+    </div>
+  </dialog>
+
+  <datalist id="lista-paises"></datalist>
+  <datalist id="lista-regioes"></datalist>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/dados.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
