@@ -40,6 +40,14 @@ const ilustra = (id, cls = '') => `<img class="ilustra ${cls}" src="img/categori
 
 const bandeira = pais => PAISES[pais]?.bandeira || '🌍';
 
+// Capa para prato sem foto: cor derivada do nome + nome do prato (sem ícone).
+function capaSemFoto(r, grande = false) {
+  let h = 0;
+  for (const c of r.nome) h = (h * 31 + c.charCodeAt(0)) % 360;
+  const carregando = r.wiki?.length && !r.fotoTentada && !r.semFotoAuto ? ' carregando' : '';
+  return `<div class="capa-texto${grande ? ' grande' : ''}${carregando}" style="--h:${h}"><span>${esc(r.nome)}</span></div>`;
+}
+
 const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
 
 function formatarTempo(min) {
@@ -118,7 +126,7 @@ function cartao(r) {
   const cat = catPorId[r.categoria] || catPorId.outros;
   const img = r.imagem
     ? `<img src="${esc(r.imagem)}" alt="" loading="lazy">`
-    : `<div class="sem-foto">${ilustra(cat.id)}</div>`;
+    : capaSemFoto(r);
   return `
     <article class="cartao" data-id="${r.id}" tabindex="0">
       <div class="cartao-img">
@@ -263,7 +271,8 @@ function abrirDetalhe(id) {
   dlg.innerHTML = `
     <div class="detalhe">
       <div class="detalhe-img${r.imagem ? '' : ' sem-imagem'}">
-        ${r.imagem ? `<img src="${esc(r.imagem)}" alt="${esc(r.nome)}">` : `<div class="sem-foto grande">${ilustra(cat.id)}</div>`}
+        ${r.imagem ? `<img src="${esc(r.imagem)}" alt="${esc(r.nome)}">` : capaSemFoto(r, true)}
+        ${r.imagem && r.credito?.url ? `<a class="credito" href="${esc(r.credito.url)}" target="_blank" rel="noopener">Foto: ${esc(r.credito.fonte)}</a>` : ''}
         <button class="btn-x flutuante" data-fechar aria-label="Fechar">×</button>
       </div>
       <div class="dlg-corpo">
@@ -279,13 +288,15 @@ function abrirDetalhe(id) {
           <span class="tag">${r.sabor === 'doce' ? '🍬 Doce' : '🧂 Salgado'}</span>
           ${r.refeicao ? `<span class="tag">${esc(refPorId[r.refeicao]?.nome || r.refeicao)}</span>` : ''}
           ${r.tempo ? `<span class="tag">⏱ ${formatarTempo(r.tempo)}</span>` : ''}
-          ${r.porcoes ? `<span class="tag">🍽 ${r.porcoes} porções</span>` : ''}
           ${r.dificuldade ? `<span class="tag">📊 ${esc(r.dificuldade)}</span>` : ''}
         </div>
         <div class="detalhe-colunas">
           <section>
-            <h3>Ingredientes</h3>
-            ${r.ingredientes?.length ? `<ul class="ingredientes">${r.ingredientes.map(i => `<li><label><input type="checkbox"> <span>${esc(i)}</span></label></li>`).join('')}</ul>` : '<p class="texto-suave">—</p>'}
+            <div class="cab-ingredientes">
+              <h3>Ingredientes</h3>
+              ${controleEscalaHTML(1, rotuloPorcoes(r, 1), 'receita')}
+            </div>
+            <div id="lista-ing">${listaIngredientesHTML(r.ingredientes, 1)}</div>
           </section>
           <section>
             <h3>Modo de preparo</h3>
@@ -300,7 +311,27 @@ function abrirDetalhe(id) {
         <button class="btn btn-primario" data-editar="${r.id}">✎ Editar</button>
       </div>
     </div>`;
+  dlg.dataset.receita = r.id;
+  dlg.dataset.fator = 1;
   if (!dlg.open) dlg.showModal();
+}
+
+function rotuloPorcoes(r, fator) {
+  if (r.porcoes) {
+    const n = r.porcoes * fator;
+    return `${formatarMedida(n)} ${n === 1 ? 'porção' : 'porções'}`;
+  }
+  return fator === 1 ? 'Receita normal' : `${formatarMedida(fator)}× a receita`;
+}
+
+function mudarEscalaReceita(botao) {
+  const dlg = $('#dlg-detalhe');
+  const r = estado.receitas.find(x => x.id === dlg.dataset.receita);
+  if (!r) return;
+  const fator = novoFator(Number(dlg.dataset.fator), botao);
+  dlg.dataset.fator = fator;
+  $('[data-escala="receita"]', dlg).outerHTML = controleEscalaHTML(fator, rotuloPorcoes(r, fator), 'receita');
+  $('#lista-ing', dlg).innerHTML = listaIngredientesHTML(r.ingredientes, fator);
 }
 
 // ---------- formulário ----------
@@ -402,6 +433,8 @@ async function salvarForm(ev) {
     preparo: linhas(form.preparo.value),
     notas: form.notas.value.trim(),
     imagem: estado.imagemForm,
+    semFotoAuto: !estado.imagemForm || undefined,
+    credito: estado.imagemForm && estado.imagemForm === base.imagem ? base.credito : undefined,
     atualizado: Date.now(),
   };
   await DB.salvar(r);
@@ -601,6 +634,10 @@ function ligarEventos() {
   }, { rootMargin: '600px' }).observe($('#sentinela'));
 
   // Diálogos
+  $('#dlg-detalhe').addEventListener('click', e => {
+    const b = e.target.closest('[data-escala="receita"] button');
+    if (b) mudarEscalaReceita(b);
+  });
   document.addEventListener('click', e => {
     if (e.target.closest('[data-fechar]')) e.target.closest('dialog').close();
     const ed = e.target.closest('[data-editar]');
@@ -676,6 +713,42 @@ async function carregar() {
   estado.receitas = (await DB.todas()).map(prepararReceita);
   atualizarDatalists();
   aplicar();
+  FOTOS.carregarFaltando(estado.receitas, fotoChegou);
+}
+
+// Troca a capa pela foto assim que ela chega, sem redesenhar a lista.
+function fotoChegou(r) {
+  if (!r.imagem) {
+    $$(`.cartao[data-id="${r.id}"] .capa-texto`).forEach(el => el.classList.toggle('carregando', false));
+    return;
+  }
+  $$(`.cartao[data-id="${r.id}"] .capa-texto`).forEach(el => {
+    const img = new Image();
+    img.alt = '';
+    img.onload = () => el.replaceWith(img);
+    img.src = r.imagem;
+  });
+  if (estado.filtros.comFoto) aplicar();
+}
+
+// Coloca as receitas do livro (js/livro.js) no banco, uma vez por versão.
+async function importarLivro() {
+  const VERSAO = 'livro-v1';
+  if (await DB.getMeta(VERSAO)) return;
+  const atuais = await DB.todas();
+  // Tira os 8 exemplos antigos que nunca foram editados.
+  const exemplos = new Set(RECEITAS_EXEMPLO.map(r => r.nome));
+  for (const r of atuais) {
+    if (exemplos.has(r.nome) && !r.atualizado && !r.imagem && !r.favorito) await DB.excluir(r.id);
+  }
+  const existentes = new Set(atuais.map(r => r.id));
+  const agora = Date.now();
+  const novas = LIVRO.receitas
+    .filter(r => !existentes.has(r.id))
+    .map((r, i) => ({ ...r, criado: agora - i * 1000, favorito: false, imagem: null }));
+  await DB.salvarVarias(novas);
+  await DB.setMeta('exemplos-carregados', true);
+  await DB.setMeta(VERSAO, true);
 }
 
 async function iniciar() {
@@ -683,13 +756,9 @@ async function iniciar() {
   renderFiltrosFixos();
   ligarEventos();
 
-  // Primeira visita: coloca as receitas de exemplo.
-  if (!(await DB.getMeta('exemplos-carregados'))) {
-    const agora = Date.now();
-    await DB.salvarVarias(RECEITAS_EXEMPLO.map((r, i) => ({ ...r, id: novoId(), criado: agora - i * 1000, favorito: false, imagem: null })));
-    await DB.setMeta('exemplos-carregados', true);
-  }
+  await importarLivro();
   await carregar();
+  TEMPEROS.iniciar();
 }
 
 iniciar().catch(e => {

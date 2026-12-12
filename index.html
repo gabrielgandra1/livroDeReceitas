@@ -4,12 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Livro de Receitas</title>
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
   <header class="topo">
     <div class="topo-linha">
       <h1 class="marca"><img class="ilustra logo" src="img/categorias/marca.webp" alt=""> <span>Livro de Receitas</span></h1>
+      <div class="troca-modo" role="tablist">
+        <button data-modo="receitas" class="ativo">Receitas</button>
+        <button data-modo="temperos">Temperos</button>
+      </div>
       <div class="busca">
         <input id="busca" type="search" placeholder="Buscar prato, ingrediente, país..." autocomplete="off">
       </div>
@@ -83,6 +87,21 @@
       <div id="sentinela" class="sentinela"></div>
     </main>
   </div>
+
+  <!-- Temperos -->
+  <main id="view-temperos" class="view-temperos" hidden>
+    <div class="tp-hero">
+      <h2>Temperos do mundo</h2>
+      <p>Cada tempero rende para 1 kg de proteína. Ajuste a quantidade e todas as medidas mudam junto.</p>
+    </div>
+    <nav id="tp-abas" class="tp-abas" aria-label="Proteína"></nav>
+    <div id="tp-barra" class="tp-barra">
+      <input id="tp-busca" class="campo" type="search" placeholder="Buscar tempero, ingrediente..." autocomplete="off">
+      <select id="tp-pais" class="campo" aria-label="País"></select>
+      <div id="tp-escala"></div>
+    </div>
+    <div id="tp-conteudo"></div>
+  </main>
 
   <!-- Detalhe -->
   <dialog id="dlg-detalhe" class="dialogo dialogo-largo"></dialog>
@@ -194,8 +213,12 @@
   <datalist id="lista-regioes"></datalist>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/dados.js?v=3"></script>
-  <script src="js/db.js?v=3"></script>
-  <script src="js/app.js?v=3"></script>
+  <script src="js/dados.js?v=5"></script>
+  <script src="js/db.js?v=5"></script>
+  <script src="js/livro.js?v=5"></script>
+  <script src="js/escala.js?v=5"></script>
+  <script src="js/fotos.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
+  <script src="js/temperos.js?v=5"></script>
 </body>
 </html>

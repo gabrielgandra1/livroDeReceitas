@@ -54,7 +54,7 @@ const PAISES = {
   'França':          { bandeira: '🇫🇷', regioes: ['Provença', 'Bretanha', 'Normandia', 'Borgonha', 'Alsácia', 'Paris'] },
   'Espanha':         { bandeira: '🇪🇸', regioes: ['Andaluzia', 'Catalunha', 'País Basco', 'Galícia', 'Valência', 'Madri'] },
   'México':          { bandeira: '🇲🇽', regioes: ['Norte', 'Centro', 'Oaxaca', 'Yucatán', 'Puebla'] },
-  'Estados Unidos':  { bandeira: '🇺🇸', regioes: ['Sul', 'Nordeste', 'Meio-Oeste', 'Oeste', 'Texas', 'Louisiana'] },
+  'Estados Unidos':  { bandeira: '🇺🇸', regioes: ['Sul', 'Nordeste', 'Meio-Oeste', 'Oeste', 'Texas', 'Louisiana', 'Havaí'] },
   'Argentina':       { bandeira: '🇦🇷', regioes: ['Buenos Aires', 'Patagônia', 'Noroeste', 'Cuyo', 'Litoral'] },
   'Peru':            { bandeira: '🇵🇪', regioes: ['Costa', 'Serra', 'Selva'] },
   'Japão':           { bandeira: '🇯🇵', regioes: ['Kanto', 'Kansai', 'Hokkaido', 'Kyushu', 'Okinawa'] },
@@ -81,6 +81,16 @@ const PAISES = {
   'Nigéria':         { bandeira: '🇳🇬', regioes: [] },
   'Angola':          { bandeira: '🇦🇴', regioes: [] },
   'Moçambique':      { bandeira: '🇲🇿', regioes: [] },
+  'Indonésia':       { bandeira: '🇮🇩', regioes: [] },
+  'Filipinas':       { bandeira: '🇵🇭', regioes: [] },
+  'África do Sul':   { bandeira: '🇿🇦', regioes: [] },
+  'Senegal':         { bandeira: '🇸🇳', regioes: [] },
+  'Egito':           { bandeira: '🇪🇬', regioes: [] },
+  'Irlanda':         { bandeira: '🇮🇪', regioes: [] },
+  'Áustria':         { bandeira: '🇦🇹', regioes: [] },
+  'Porto Rico':      { bandeira: '🇵🇷', regioes: [] },
+  'Jamaica':         { bandeira: '🇯🇲', regioes: [] },
+  'Hungria':         { bandeira: '🇭🇺', regioes: [] },
 };
 
 // Receitas de exemplo, carregadas só na primeira vez (banco vazio).

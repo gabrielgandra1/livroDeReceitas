@@ -62,3 +62,12 @@ Por ser um site estático, dá para publicar de graça no GitHub Pages (Settings
 ## Créditos
 
 Ilustrações das categorias: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) da Microsoft, licença MIT (versão 3D, via pacote `@lobehub/fluent-emoji-3d`). Para trocar a ilustração de uma categoria, substitua o arquivo correspondente em `img/categorias/` mantendo o nome (ex.: `massas.webp`).
+
+## Conteúdo do livro
+
+O site já vem com o conteúdo do documento "Livro de receitas — temperos e pratos do mundo":
+
+- **Receitas:** 14 pratos típicos e 11 pratos de ovos e legumes (`js/livro.js`). Entram no banco do navegador na primeira visita e podem ser editados ou excluídos como qualquer receita.
+- **Temperos:** 160 temperos (frango, carne bovina, porco e peixe), 17 misturas secas e o guia (técnicas, marinada, conversões, onde comprar), na aba **Temperos**.
+- **Contador de quantidade:** na receita, o − / + muda as porções; nos temperos, muda os kg de proteína. Todas as medidas são recalculadas (ex.: 1,5× o frango = 1,5× cada tempero). Tempo e temperatura não mudam.
+- **Fotos:** as receitas do livro buscam sozinhas a foto do prato na Wikipédia na primeira vez que o site abre com internet. O crédito aparece na foto. Para usar sua foto, edite a receita.
