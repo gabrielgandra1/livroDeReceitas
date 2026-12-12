@@ -498,6 +498,24 @@ function ligarEventos() {
     tBusca = setTimeout(() => { estado.filtros.busca = e.target.value.trim(); aplicar(); }, 150);
   });
 
+  // Barra de categorias: setas e roda do mouse rolam na horizontal
+  const barra = $('#categorias');
+  const atualizarSetas = () => {
+    $('.rolar-esq').classList.toggle('oculto', barra.scrollLeft < 4);
+    $('.rolar-dir').classList.toggle('oculto', barra.scrollLeft + barra.clientWidth >= barra.scrollWidth - 4);
+  };
+  barra.addEventListener('scroll', atualizarSetas, { passive: true });
+  window.addEventListener('resize', atualizarSetas);
+  atualizarSetas();
+  $$('[data-rolar]').forEach(b => b.addEventListener('click', () => {
+    barra.scrollBy({ left: Number(b.dataset.rolar) * barra.clientWidth * 0.7, behavior: 'smooth' });
+  }));
+  barra.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || barra.scrollWidth <= barra.clientWidth) return;
+    e.preventDefault();
+    barra.scrollLeft += e.deltaY;
+  }, { passive: false });
+
   $('#categorias').addEventListener('click', e => {
     const b = e.target.closest('.cat');
     if (!b) return;
