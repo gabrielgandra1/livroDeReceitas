@@ -58,3 +58,7 @@ Para adicionar categorias, países ou regiões novas, edite `js/dados.js`.
 ## Publicar na internet
 
 Por ser um site estático, dá para publicar de graça no GitHub Pages (Settings → Pages → branch). Lembre que as receitas continuam salvas no navegador de quem acessa; para todos verem as mesmas receitas seria preciso um banco de dados online.
+
+## Créditos
+
+Ilustrações das categorias: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) da Microsoft, licença MIT (versão 3D, via pacote `@lobehub/fluent-emoji-3d`). Para trocar a ilustração de uma categoria, substitua o arquivo correspondente em `img/categorias/` mantendo o nome (ex.: `massas.webp`).

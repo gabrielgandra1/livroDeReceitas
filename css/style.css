@@ -357,3 +357,23 @@ textarea.campo { resize: vertical; }
 }
 .detalhe-img.sem-imagem { aspect-ratio: 21 / 5; }
 .detalhe-img.sem-imagem .sem-foto { border-radius: 17px 17px 0 0; font-size: 64px; }
+
+/* ---------- ilustrações 3D (Fluent Emoji, MIT) ---------- */
+.ilustra { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.marca { display: flex; align-items: center; gap: 8px; }
+.ilustra.logo { width: 30px; height: 30px; }
+.cat-icone { width: 60px; height: 60px; padding: 9px; background: radial-gradient(circle at 50% 35%, #2a2e34, var(--cartao)); }
+.cat-icone .ilustra { filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .45)); transition: transform .2s; }
+.cat:hover .cat-icone { transform: none; }
+.cat:hover .cat-icone .ilustra { transform: scale(1.12) rotate(-4deg); }
+.sem-foto .ilustra { width: 46%; height: 46%; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .5)); }
+.cartao:hover .sem-foto .ilustra { transform: scale(1.06); transition: transform .25s; }
+.detalhe-img.sem-imagem .sem-foto .ilustra { width: 130px; height: 130px; }
+.com-ilustra { display: inline-flex; align-items: center; gap: 5px; }
+.ilustra.mini { width: 18px; height: 18px; display: inline-block; }
+.vazio-icone .ilustra { width: 88px; height: 88px; margin: 0 auto; opacity: .85; }
+@media (max-width: 900px) { .cat-icone { width: 50px; height: 50px; padding: 7px; } }
+.meta .com-ilustra { min-width: 0; max-width: 100%; }
+.corta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ilustra.mini { flex-shrink: 0; }
+.detalhe-img .sem-foto .ilustra { position: static; inset: auto; border-radius: 0; }

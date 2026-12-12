@@ -36,6 +36,8 @@ const normalizar = s => (s || '').toString().normalize('NFD').replace(/[̀-ͯ]/g
 
 const esc = s => (s ?? '').toString().replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+const ilustra = (id, cls = '') => `<img class="ilustra ${cls}" src="img/categorias/${id}.webp" alt="" loading="lazy">`;
+
 const bandeira = pais => PAISES[pais]?.bandeira || '🌍';
 
 const novoId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
@@ -116,7 +118,7 @@ function cartao(r) {
   const cat = catPorId[r.categoria] || catPorId.outros;
   const img = r.imagem
     ? `<img src="${esc(r.imagem)}" alt="" loading="lazy">`
-    : `<div class="sem-foto">${cat.icone}</div>`;
+    : `<div class="sem-foto">${ilustra(cat.id)}</div>`;
   return `
     <article class="cartao" data-id="${r.id}" tabindex="0">
       <div class="cartao-img">
@@ -128,7 +130,7 @@ function cartao(r) {
         <h3>${esc(r.nome)}</h3>
         <div class="origem">${bandeira(r.pais)} ${esc(r.pais)}${r.regiao ? ` · ${esc(r.regiao)}` : ''}</div>
         <div class="meta">
-          <span>${cat.icone} ${esc(cat.nome)}</span>
+          <span class="com-ilustra">${ilustra(cat.id, 'mini')}<span class="corta">${esc(cat.nome)}</span></span>
           ${r.tempo ? `<span>⏱ ${formatarTempo(r.tempo)}</span>` : ''}
         </div>
       </div>
@@ -143,8 +145,8 @@ function renderMais() {
 }
 
 function renderCategorias() {
-  const html = [`<button class="cat" data-cat=""><span class="cat-icone">🍽️</span><span>Todas</span><em></em></button>`]
-    .concat(CATEGORIAS.map(c => `<button class="cat" data-cat="${c.id}"><span class="cat-icone">${c.icone}</span><span>${esc(c.nome)}</span><em></em></button>`));
+  const html = [`<button class="cat" data-cat=""><span class="cat-icone">${ilustra('todas')}</span><span>Todas</span><em></em></button>`]
+    .concat(CATEGORIAS.map(c => `<button class="cat" data-cat="${c.id}"><span class="cat-icone">${ilustra(c.id)}</span><span>${esc(c.nome)}</span><em></em></button>`));
   $('#categorias').innerHTML = html.join('');
 }
 
@@ -261,7 +263,7 @@ function abrirDetalhe(id) {
   dlg.innerHTML = `
     <div class="detalhe">
       <div class="detalhe-img${r.imagem ? '' : ' sem-imagem'}">
-        ${r.imagem ? `<img src="${esc(r.imagem)}" alt="${esc(r.nome)}">` : `<div class="sem-foto grande">${cat.icone}</div>`}
+        ${r.imagem ? `<img src="${esc(r.imagem)}" alt="${esc(r.nome)}">` : `<div class="sem-foto grande">${ilustra(cat.id)}</div>`}
         <button class="btn-x flutuante" data-fechar aria-label="Fechar">×</button>
       </div>
       <div class="dlg-corpo">
@@ -273,7 +275,7 @@ function abrirDetalhe(id) {
           <button class="fav-grande ${r.favorito ? 'ativo' : ''}" data-fav="${r.id}" aria-label="Favoritar">${r.favorito ? '★' : '☆'}</button>
         </div>
         <div class="tags">
-          <span class="tag">${cat.icone} ${esc(cat.nome)}</span>
+          <span class="tag com-ilustra">${ilustra(cat.id, 'mini')} ${esc(cat.nome)}</span>
           <span class="tag">${r.sabor === 'doce' ? '🍬 Doce' : '🧂 Salgado'}</span>
           ${r.refeicao ? `<span class="tag">${esc(refPorId[r.refeicao]?.nome || r.refeicao)}</span>` : ''}
           ${r.tempo ? `<span class="tag">⏱ ${formatarTempo(r.tempo)}</span>` : ''}
