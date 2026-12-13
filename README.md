@@ -83,4 +83,4 @@ O site já vem com o conteúdo do documento "Livro de receitas — temperos e pr
 
 ### Atualizar o livro
 
-Os capítulos vêm do documento do Claude. Para atualizar: exporte cada capítulo em Markdown (Cap1.md … Cap10.md numa pasta) e rode os conversores da pasta `tools/`: `python3 tools/conv.py caps/Cap1.md livro.json && python3 tools/gen.py livro.json js/livro.js` e `python3 tools/conv2.py caps js/receitas-livro.js`, que geram `js/livro.js` e `js/receitas-livro.js`.
+Os capítulos vêm do documento do Claude. Para atualizar: exporte cada capítulo em Markdown (Cap1.md … Cap10.md numa pasta) e rode os conversores da pasta `tools/`: `python3 tools/conv.py caps/Cap1.md livro.json && python3 tools/gen.py livro.json js/livro.js` e `python3 tools/conv2.py caps js/receitas-livro.js livro.json`, que geram `js/livro.js` e `js/receitas-livro.js`.

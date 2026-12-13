@@ -304,6 +304,7 @@ function abrirDetalhe(id) {
               ${controleEscalaHTML(1, rotuloPorcoes(r, 1), 'receita')}
             </div>
             <div id="lista-ing">${listaIngredientesHTML(r.ingredientes, 1)}</div>
+            ${PRATOS.subHTML(r)}
           </section>
           <section>
             <h3>Modo de preparo</h3>

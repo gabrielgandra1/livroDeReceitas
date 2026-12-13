@@ -27,7 +27,7 @@ const COMPRAS = (() => {
     if (PALAVRAS_FIXAS.has(palavra.toLowerCase()) || palavra.length < 4) return palavra;
     return palavra
       .replace(/ões$/, 'ão').replace(/ães$/, 'ão').replace(/ais$/, 'al').replace(/éis$/, 'el')
-      .replace(/([rz])es$/, '$1').replace(/ns$/, 'm')
+      .replace(/eses$/, 'ês').replace(/([rz])es$/, '$1').replace(/ns$/, 'm')
       .replace(/([^sêáíu])s$/, '$1');
   }
   const singularTexto = s => s.split(/(\s+|-)/).map(singular).join('');
@@ -42,7 +42,8 @@ const COMPRAS = (() => {
       .split(/[,;:]/)[0]
       .replace(/\s+(?:bem\s+)?(?:picad|ralad|fatiad|amassad|cortad|desfiad|cozid|batid|derretid)\w*/gi, '')
       .replace(/\s+em (?:cubos|cubinhos|rodelas|tiras|fatias|pedaços|lâminas)\b.*/i, '')
-      .replace(/\s+(?:para (?:fritar|untar|polvilhar|servir|decorar)|a gosto|por kg|por pessoa)\b.*/i, '')
+      .replace(/\s+(?:para (?:fritar|untar|polvilhar|servir|decorar|empanar)|a gosto|por kg|por pessoa|por \d.*|opcional)\b.*/i, '')
+      .replace(/^(?:uma?|algumas?|alguns)\s+(?:pitadas?|pouco|fio|punhado|pedaço|gotas?|ramos?|folhas?)\s+(?:de\s+)?/i, '')
       .replace(/^(?:de|da|do)\s+/i, '')
       .replace(/\s+/g, ' ')
       .trim();
@@ -56,6 +57,10 @@ const COMPRAS = (() => {
     if (!t || t.startsWith('## ') || t.startsWith('> ')) return null;
     const suco = t.match(new RegExp('^(?:suco|raspas?|casca|caldo) de ((?:' + NUM.slice(1, -1) + ')\\s.*)$', 'i'));
     if (suco) t = suco[1];
+    if (/^sem\s/i.test(t)) return null; // "Sem sal"
+    // "Sal 10 g", "Açúcar 2 cs para o arroz": quantidade depois do nome
+    const depois = t.match(new RegExp('^([^\\d(]+?)\\s+(' + NUM.slice(1, -1) + ')\\s*(g|kg|ml|l|cs|cc)(?![a-zà-ÿ])(.*)$', 'i'));
+    if (depois && !RE_QTD.test(t)) t = `${depois[2]} ${depois[3]} de ${depois[1]}${depois[4]}`;
     const m = t.match(RE_QTD);
     if (!m) return { qtd: 0, unid: '', nome: limparNome(t) };
     const qtd = Math.max(lerNum(m[1]), lerNum(m[2]));
@@ -109,7 +114,8 @@ const COMPRAS = (() => {
     const itens = new Map();   // chave -> { nome, secao, qt: { unid: total } }
     const aGosto = new Map();  // chave -> nome
     for (const { linhas, fator } of entradas) {
-      for (const linha of linhas || []) {
+      // "1 cenoura e 150 g de nabo" vira duas linhas
+      for (const linha of (linhas || []).flatMap(x => (/^[\d½¼¾⅓⅔]/.test(x) ? x.split(/\s+e\s+(?=\d)/) : [x]))) {
         const l = ler(linha);
         if (!l || !l.nome) continue;
         if (!l.qtd) {

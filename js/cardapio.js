@@ -246,7 +246,54 @@ const PRATOS = (() => {
       .slice(p.tipo === 'tempero' ? 1 : 0).slice(0, n).map(s => s.toLowerCase().split(' ou ')[0]).join(', ');
   }
 
-  return { todos, achar, rotulo, miniatura, foto, abrir, resumo };
+  // Receita que usa outra ("o ragù do Cap. 3", "20 g da mistura Cajun"): troca a linha
+  // pelos ingredientes da outra receita, na proporção certa (e assim por diante, até 3 níveis).
+  function parte(linhas, nome) {
+    const i = linhas.findIndex(l => l === '## ' + nome);
+    if (i < 0) return linhas;
+    const fim = linhas.findIndex((l, k) => k > i && l.startsWith('## '));
+    return linhas.slice(i + 1, fim < 0 ? undefined : fim);
+  }
+
+  function entradas(p, fator, prof = 0) {
+    const subs = prof < 3 ? (p.obj.sub || []).filter(s => p.linhas.includes(s.linha)) : [];
+    const trocar = new Set(subs.map(s => s.linha));
+    const lista = [{ linhas: p.linhas.filter(l => !trocar.has(l)), fator }];
+    for (const s of subs) {
+      const sp = achar(s.ref);
+      if (!sp) { lista[0].linhas.push(s.linha); continue; }
+      lista.push(...entradas(s.parte ? { ...sp, linhas: parte(sp.linhas, s.parte) } : sp, fator * s.fator, prof + 1));
+    }
+    return lista;
+  }
+
+  function quanto(s, sp) {
+    if (sp.tipo === 'mistura') return `${Math.round(s.fator * 100)} g`;
+    if (s.parte) return `só o ${s.parte.toLowerCase()}`;
+    if (sp.tipo === 'tempero') return `para ${decimal(s.fator, 2)} kg`;
+    return s.fator === 1 ? 'a receita inteira' : `${formatarMedida(s.fator)} da receita`;
+  }
+
+  // Bloco no detalhe: "Usa também: Ragù à bolonhesa (a receita inteira)"
+  function subHTML(r) {
+    const subs = (r.sub || []).filter(s => (r.ingredientes || r.lista || []).includes(s.linha))
+      .map(s => ({ s, sp: achar(s.ref) })).filter(x => x.sp);
+    if (!subs.length) return '';
+    return `<div class="sub-receitas">
+      <strong>Usa outra receita do livro</strong>
+      ${subs.map(({ s, sp }) => `<button type="button" data-sub-ref="${esc(s.ref)}">📖 ${esc(sp.nome)} <em>${esc(quanto(s, sp))}</em> <span>ver ›</span></button>`).join('')}
+      <small>A lista de compras do cardápio já inclui os ingredientes dela.</small>
+    </div>`;
+  }
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-sub-ref]');
+    if (!b) return;
+    const sp = achar(b.dataset.subRef);
+    if (sp) abrir(sp);
+  });
+
+  return { todos, achar, rotulo, miniatura, foto, abrir, resumo, entradas, subHTML };
 })();
 
 // ---------- Cardápio do mês ----------
@@ -331,7 +378,7 @@ const CARDAPIO = (() => {
 
   function compras() {
     const entradas = plano().itens.map(it => ({ it, p: PRATOS.achar(it.ref) })).filter(x => x.p)
-      .map(({ it, p }) => ({ linhas: p.linhas, fator: it.fator }));
+      .flatMap(({ it, p }) => PRATOS.entradas(p, it.fator));
     return COMPRAS.somar(entradas, plano().extras);
   }
 

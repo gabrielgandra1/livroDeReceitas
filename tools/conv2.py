@@ -29,7 +29,8 @@ def split_top(txt):
         elif ch == ')':
             d -= 1
         fim_frase = ch == '.' and txt[i + 1:i + 2] == ' ' and not cur.endswith('Cap')
-        if (ch == ',' or fim_frase) and d == 0:
+        decimal = ch == ',' and txt[i - 1:i].isdigit() and txt[i + 1:i + 2].isdigit()  # "1,5 kg"
+        if ((ch == ',' and not decimal) or fim_frase) and d == 0:
             out.append(cur); cur = ''
         else:
             cur += ch
@@ -134,6 +135,56 @@ for cap in range(2, 11):
             cur['preparo'].append(re.sub(r'^\d+\.\s+', '', l).strip())
         elif cur and l.strip() and not l.startswith('#'):
             cur['notas'] = (cur['notas'] + ' ' + l.strip()).strip()
+
+# ---------- receitas que usam outras (a lista de compras puxa os ingredientes delas) ----------
+LIVRO = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'livro-cap1.json'), encoding='utf-8')) if len(sys.argv) < 4 else json.load(open(sys.argv[3], encoding='utf-8'))
+def gramas(lista):
+    t = 0
+    for l in lista:
+        m = re.match(r'^(\d+(?:,\d+)?) g\b', l)
+        if m: t += float(m.group(1).replace(',', '.'))
+    return t
+def mistura(nome):
+    n = slug(nome)
+    for i, m in enumerate(LIVRO['misturas']):
+        if slug(m['nome']).startswith(n) or n.startswith(slug(m['nome'])):
+            return i, gramas(m['lista'] if 'lista' in m else [x.strip() for x in m['receita'].split(',')])
+    raise SystemExit('mistura não achada: ' + nome)
+
+# (receita, trecho da linha) -> (ref, fator, parte)
+MANUAL = [
+    ('cap5-lasanha-a-bolonhesa', 'ragù à bolonhesa', 'r:cap3-ragu-a-bolonhesa', 1, None),
+    ('cap6-polenta-cremosa', 'ragù do Cap. 3', 'r:cap3-ragu-a-bolonhesa', 1, None),
+    ('cap5-bun-thit-nuong', 'porco grelhado com capim', 't:porco-32', 0.5, None),
+    ('cap9-banh-mi', 'porco grelhado com capim', 't:porco-32', 0.4, None),
+    ('cap7-lamen-de-shoyu-caseiro', 'char siu', 'r:cap3-char-siu-porco-agridoce-assado', 0.3, None),
+    ('cap9-mantou-e-bao', 'Char siu', 'r:cap3-char-siu-porco-agridoce-assado', 0.3, None),
+    ('cap8-huevos-rancheros', 'frijoles refritos', 'r:cap6-frijoles-refritos', 0.25, None),
+    ('cap9-arancini', 'risoto de parmesão', 'r:cap6-risoto-de-parmesao', 2 / 3, None),
+    ('cap9-rolinho-primavera', 'Molho agridoce', 'r:cap2-frango-agridoce', 1, 'Molho'),
+    ('cap9-korokke', 'Molho tonkatsu', 'r:cap3-tonkatsu', 1, 'Molho'),
+    ('cap9-flautas', 'como a tinga', 'r:cap2-tinga-de-pollo', 0.625, None),
+    ('cap3-costelinha-barbecue', 'mesmo molho do pulled pork', 'r:cap3-pulled-pork', 1, 'Molho'),
+]
+ids_validos = {r['id'] for r in receitas}
+for r in receitas:
+    subs = []
+    for linha in r['ingredientes']:
+        m = re.match(r'^(\d+(?:,\d+)?) g da mistura ([^(]+?)\s*(?:\(|$)', linha)
+        if m:
+            i, total = mistura(m.group(2))
+            subs.append(dict(linha=linha, ref=f't:mistura-{i}', fator=round(float(m.group(1).replace(',', '.')) / total, 4)))
+            continue
+        for rid, trecho, ref, fator, parte in MANUAL:
+            if r['id'].startswith(rid) and trecho in linha:
+                assert ref[2:] in ids_validos or ref.startswith('t:'), ref
+                d = dict(linha=linha, ref=ref, fator=round(fator, 4))
+                if parte: d['parte'] = parte
+                subs.append(d)
+    if subs:
+        r['sub'] = subs
+usados = sum(len(r.get('sub', [])) for r in receitas)
+print('linhas que puxam outra receita:', usados)
 
 ids = [r['id'] for r in receitas]
 assert len(ids) == len(set(ids)), [i for i in ids if ids.count(i) > 1]
