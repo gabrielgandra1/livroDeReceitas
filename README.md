@@ -67,7 +67,7 @@ Ilustrações das categorias: [Fluent Emoji](https://github.com/microsoft/fluent
 
 O site já vem com o conteúdo do documento "Livro de receitas — temperos e pratos do mundo":
 
-- **Receitas:** 14 pratos típicos e 11 pratos de ovos e legumes (`js/livro.js`). Entram no banco do navegador na primeira visita e podem ser editados ou excluídos como qualquer receita.
-- **Temperos:** 160 temperos (frango, carne bovina, porco e peixe), 17 misturas secas e o guia (técnicas, marinada, conversões, onde comprar), na aba **Temperos**.
+- **Receitas:** fica vazia para os seus pratos. O Capítulo 1 não entra aqui.
+- **Temperos:** o Capítulo 1 inteiro num lugar só, com a aba **Tudo** como padrão: 160 temperos (frango, carne bovina, porco e peixe), 14 pratos típicos, 11 de ovos e legumes, 17 misturas secas e o guia (técnicas, marinada, conversões, onde comprar). A busca procura em tudo.
 - **Contador de quantidade:** na receita, o − / + muda as porções; nos temperos, muda os kg de proteína. Todas as medidas são recalculadas (ex.: 1,5× o frango = 1,5× cada tempero). Tempo e temperatura não mudam.
-- **Fotos:** as receitas do livro buscam sozinhas a foto do prato na Wikipédia na primeira vez que o site abre com internet. O crédito aparece na foto. Para usar sua foto, edite a receita.
+- **Fotos:** os pratos do livro buscam sozinhas a foto do prato na Wikipédia na primeira vez que o site abre com internet. O crédito aparece na foto. Nas suas receitas, use sua própria foto.

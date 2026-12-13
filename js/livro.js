@@ -3118,7 +3118,7 @@ const LIVRO = {
    "troca": "Dedo-de-moça (arde menos)"
   }
  ],
- "receitas": [
+ "pratos": [
   {
    "id": "livro-jerk",
    "nome": "Frango jerk",
@@ -3156,7 +3156,7 @@ const LIVRO = {
     "en:Jerk (cooking)",
     "pt:Jerk"
    ],
-   "livro": true
+   "grupo": "pratos"
   },
   {
    "id": "livro-larb",
@@ -3192,7 +3192,7 @@ const LIVRO = {
    "wiki": [
     "en:Larb"
    ],
-   "livro": true
+   "grupo": "pratos"
   },
   {
    "id": "livro-frango-gochujang",
@@ -3229,7 +3229,7 @@ const LIVRO = {
     "en:Yangnyeom chicken",
     "en:Korean fried chicken"
    ],
-   "livro": true
+   "grupo": "pratos"
   },
   {
    "id": "livro-shakshuka",
@@ -3267,7 +3267,7 @@ const LIVRO = {
     "en:Shakshouka",
     "pt:Shakshuka"
    ],
-   "livro": true
+   "grupo": "pratos"
   },
   {
    "id": "livro-dal",
@@ -3305,7 +3305,7 @@ const LIVRO = {
     "en:Dal",
     "en:Dal tadka"
    ],
-   "livro": true
+   "grupo": "pratos"
   },
   {
    "id": "livro-milanesa-napolitana",
@@ -3338,7 +3338,7 @@ const LIVRO = {
     "es:Milanesa a la napolitana",
     "en:Milanesa"
    ],
-   "livro": true
+   "grupo": "pratos"
   },
   {
    "id": "livro-chili",
@@ -3373,7 +3373,7 @@ const LIVRO = {
     "en:Chili con carne",
     "pt:Chili con carne"
    ],
-   "livro": true
+   "grupo": "pratos"
   },
   {
    "id": "livro-arroz-frito",
@@ -3407,7 +3407,7 @@ const LIVRO = {
     "en:Fried rice",
     "en:Yangzhou fried rice"
    ],
-   "livro": true
+   "grupo": "pratos"
   },
   {
    "id": "livro-goulash",
@@ -3441,7 +3441,7 @@ const LIVRO = {
     "en:Goulash",
     "pt:Goulash"
    ],
-   "livro": true
+   "grupo": "pratos"
   },
   {
    "id": "livro-falafel",
@@ -3474,7 +3474,7 @@ const LIVRO = {
     "en:Falafel",
     "pt:Falafel"
    ],
-   "livro": true
+   "grupo": "pratos"
   },
   {
    "id": "livro-lomo-saltado",
@@ -3508,7 +3508,7 @@ const LIVRO = {
     "en:Lomo saltado",
     "es:Lomo saltado"
    ],
-   "livro": true
+   "grupo": "pratos"
   },
   {
    "id": "livro-okonomiyaki",
@@ -3543,7 +3543,7 @@ const LIVRO = {
    "wiki": [
     "en:Okonomiyaki"
    ],
-   "livro": true
+   "grupo": "pratos"
   },
   {
    "id": "livro-adobo-porco",
@@ -3576,7 +3576,7 @@ const LIVRO = {
     "en:Philippine adobo",
     "en:Adobo"
    ],
-   "livro": true
+   "grupo": "pratos"
   },
   {
    "id": "livro-ratatouille",
@@ -3609,7 +3609,7 @@ const LIVRO = {
     "en:Ratatouille",
     "pt:Ratatouille"
    ],
-   "livro": true
+   "grupo": "pratos"
   },
   {
    "id": "livro-cilbir",
@@ -3638,7 +3638,7 @@ const LIVRO = {
    "wiki": [
     "en:Çılbır"
    ],
-   "livro": true
+   "grupo": "ovos"
   },
   {
    "id": "livro-huevos-rancheros",
@@ -3667,7 +3667,7 @@ const LIVRO = {
    "wiki": [
     "en:Huevos rancheros"
    ],
-   "livro": true
+   "grupo": "ovos"
   },
   {
    "id": "livro-tortilla-batatas",
@@ -3695,7 +3695,7 @@ const LIVRO = {
     "en:Spanish omelette",
     "es:Tortilla de patatas"
    ],
-   "livro": true
+   "grupo": "ovos"
   },
   {
    "id": "livro-tamagoyaki",
@@ -3720,7 +3720,7 @@ const LIVRO = {
    "wiki": [
     "en:Tamagoyaki"
    ],
-   "livro": true
+   "grupo": "ovos"
   },
   {
    "id": "livro-ovo-tomate",
@@ -3749,7 +3749,7 @@ const LIVRO = {
     "en:Scrambled eggs with tomatoes",
     "en:Tomato and egg soup"
    ],
-   "livro": true
+   "grupo": "ovos"
   },
   {
    "id": "livro-aloo-gobi",
@@ -3779,7 +3779,7 @@ const LIVRO = {
    "wiki": [
     "en:Aloo gobi"
    ],
-   "livro": true
+   "grupo": "ovos"
   },
   {
    "id": "livro-batata-grega",
@@ -3809,7 +3809,7 @@ const LIVRO = {
     "en:Lemon potatoes",
     "en:Greek cuisine"
    ],
-   "livro": true
+   "grupo": "ovos"
   },
   {
    "id": "livro-caponata",
@@ -3842,7 +3842,7 @@ const LIVRO = {
     "en:Caponata",
     "pt:Caponata"
    ],
-   "livro": true
+   "grupo": "ovos"
   },
   {
    "id": "livro-baba-ghanoush",
@@ -3871,7 +3871,7 @@ const LIVRO = {
     "en:Baba ghanoush",
     "pt:Babaganuche"
    ],
-   "livro": true
+   "grupo": "ovos"
   },
   {
    "id": "livro-namul",
@@ -3899,7 +3899,7 @@ const LIVRO = {
     "en:Namul",
     "en:Sigeumchi-namul"
    ],
-   "livro": true
+   "grupo": "ovos"
   },
   {
    "id": "livro-cenoura-marroquina",
@@ -3930,7 +3930,9 @@ const LIVRO = {
    "wiki": [
     "en:Carrot salad"
    ],
-   "livro": true
+   "grupo": "ovos"
   }
- ]
+ ],
+ "pratosTexto": "São 14 pratos famosos dos seus países, todos com ingredientes baratos. Cada receita serve 4 pessoas.",
+ "ovosTexto": "São 11 pratos de ovos e legumes, quase todos com ingredientes de feira e supermercado."
 };

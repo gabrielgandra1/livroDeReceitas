@@ -6,6 +6,7 @@
 const FOTOS = (() => {
   const TENTAR_DE_NOVO = 7 * 24 * 3600 * 1000; // se não achou, tenta de novo em 7 dias
   const fila = [];
+  const pendentes = new Set();
   let ativos = 0;
 
   async function buscar(titulos) {
@@ -59,6 +60,26 @@ const FOTOS = (() => {
         .filter(r => r.wiki?.length && !r.imagem && !r.semFotoAuto && !(r.fotoTentada && agora - r.fotoTentada < TENTAR_DE_NOVO))
         .forEach(r => fila.push(r));
       proximo(aoAchar);
+    },
+
+    // Para itens que não ficam no banco (pratos do Cap. 1): guarda no localStorage.
+    // Devolve a foto já conhecida na hora (ou null) e chama aoAchar quando chegar.
+    foto(id, wiki, aoAchar) {
+      const chave = 'foto:' + id;
+      let salvo = null;
+      try { salvo = JSON.parse(localStorage.getItem(chave) || 'null'); } catch (e) { /* ignora */ }
+      if (salvo?.url) return salvo;
+      if (!wiki?.length || (salvo?.tentado && Date.now() - salvo.tentado < TENTAR_DE_NOVO)) return null;
+      if (!pendentes.has(id)) {
+        pendentes.add(id);
+        buscar(wiki).then(achou => {
+          if (achou === undefined) return;
+          const valor = achou ? { url: achou.url, pagina: achou.pagina } : { tentado: Date.now() };
+          try { localStorage.setItem(chave, JSON.stringify(valor)); } catch (e) { /* cheio */ }
+          aoAchar(id, achou ? valor : null);
+        }).finally(() => pendentes.delete(id));
+      }
+      return null;
     },
   };
 })();

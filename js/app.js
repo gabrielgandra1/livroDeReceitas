@@ -118,6 +118,9 @@ function aplicar() {
   const n = estado.resultado.length;
   $('#contador').textContent = `${n} receita${n === 1 ? '' : 's'}`;
   $('#vazio').hidden = n > 0;
+  $('#vazio-texto').innerHTML = estado.receitas.length
+    ? 'Nenhuma receita encontrada com esses filtros.'
+    : 'Seu livro ainda não tem receitas de pratos.<br>Os temperos e o Capítulo 1 inteiro estão na aba <a href="#temperos" onclick="TEMPEROS.mostrar(\'temperos\');return false">Temperos</a>.';
 }
 
 // ---------- renderização ----------
@@ -731,22 +734,18 @@ function fotoChegou(r) {
   if (estado.filtros.comFoto) aplicar();
 }
 
-// Coloca as receitas do livro (js/livro.js) no banco, uma vez por versão.
-async function importarLivro() {
-  const VERSAO = 'livro-v1';
+// Limpeza única: o Cap. 1 (temperos e os pratos que vêm junto) fica todo na aba
+// "Cap. 1 — Temperos", fora da lista de receitas. Tira do banco os exemplos antigos
+// e os pratos do Cap. 1 que a versão anterior colocou ali, se nunca foram editados.
+async function arrumarBanco() {
+  const VERSAO = 'livro-v2';
   if (await DB.getMeta(VERSAO)) return;
-  const atuais = await DB.todas();
-  // Tira os 8 exemplos antigos que nunca foram editados.
   const exemplos = new Set(RECEITAS_EXEMPLO.map(r => r.nome));
-  for (const r of atuais) {
-    if (exemplos.has(r.nome) && !r.atualizado && !r.imagem && !r.favorito) await DB.excluir(r.id);
+  for (const r of await DB.todas()) {
+    const doLivro = r.id.startsWith('livro-');
+    const exemplo = exemplos.has(r.nome) && !r.imagem;
+    if ((doLivro || exemplo) && !r.atualizado && !r.favorito) await DB.excluir(r.id);
   }
-  const existentes = new Set(atuais.map(r => r.id));
-  const agora = Date.now();
-  const novas = LIVRO.receitas
-    .filter(r => !existentes.has(r.id))
-    .map((r, i) => ({ ...r, criado: agora - i * 1000, favorito: false, imagem: null }));
-  await DB.salvarVarias(novas);
   await DB.setMeta('exemplos-carregados', true);
   await DB.setMeta(VERSAO, true);
 }
@@ -756,7 +755,7 @@ async function iniciar() {
   renderFiltrosFixos();
   ligarEventos();
 
-  await importarLivro();
+  await arrumarBanco();
   await carregar();
   TEMPEROS.iniciar();
 }

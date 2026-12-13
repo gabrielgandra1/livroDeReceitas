@@ -538,3 +538,34 @@ b.esc { color: var(--acento-2); font-weight: 700; }
   .troca-modo button { flex: 1; }
   .escala-passo output { min-width: 96px; }
 }
+
+/* ---------- Cap. 1 tudo junto ---------- */
+.tp-abas { grid-template-columns: repeat(9, 1fr); gap: 10px; }
+.tp-aba { padding: 14px 6px 12px; font-size: 13.5px; text-align: center; }
+.tp-aba .ilustra { width: 46px; height: 46px; }
+.tp-card { padding: 0; overflow: hidden; }
+.tp-card-corpo { display: flex; flex-direction: column; gap: 8px; padding: 16px; flex: 1; }
+.tp-card.com-foto { border-top: 1px solid var(--borda); }
+.tp-foto { aspect-ratio: 16 / 9; background: var(--fundo-2); }
+.tp-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tp-foto .capa-texto span { font-size: 22px; }
+.tp-linha-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.tp-selo { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--texto-2); background: var(--fundo-2); border: 1px solid var(--borda); padding: 1px 8px 1px 4px; border-radius: 999px; white-space: nowrap; }
+.tp-selo .ilustra.mini { width: 16px; height: 16px; }
+.tp-rodape.prato::before { content: "🍽 "; }
+.tp-detalhe-titulo { padding: 18px 22px 0; }
+.tp-detalhe-titulo h2 { font-family: Georgia, serif; font-size: 30px; margin-top: 4px; }
+.tp-preparo { margin-top: 18px; }
+.tp-preparo h3 { font-size: 15px; color: var(--acento-2); margin-bottom: 10px; text-transform: uppercase; letter-spacing: .06em; }
+.vazio a { color: var(--acento-2); }
+@media (max-width: 1200px) { .tp-abas { grid-template-columns: repeat(5, 1fr); } }
+@media (max-width: 900px) { .tp-abas { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 900px) {
+  .tp-abas { display: flex; overflow-x: auto; scrollbar-width: none; gap: 8px; margin: 0 -14px 16px; padding: 0 14px; }
+  .tp-abas::-webkit-scrollbar { display: none; }
+  .tp-aba { flex: 0 0 auto; flex-direction: row; gap: 6px; padding: 8px 12px; border-radius: 999px; font-size: 13.5px; }
+  .tp-aba .ilustra { width: 24px; height: 24px; }
+  .tp-aba em { position: static; margin-left: 2px; }
+  .modo-temperos #btn-nova { display: none; }
+  .tp-hero p { margin-bottom: 14px; }
+}
