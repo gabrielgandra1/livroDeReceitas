@@ -57,6 +57,7 @@ const TEMPEROS = (() => {
     return ITENS.filter(t => {
       if (tp.aba !== 'tudo' && t.aba !== tp.aba) return false;
       if (tp.pais && t.pais !== tp.pais) return false;
+      if (!GELADEIRA.passa(t)) return false;
       return termos.every(x => t.busca.includes(x));
     });
   }
@@ -137,6 +138,7 @@ const TEMPEROS = (() => {
     const cont = $('#tp-conteudo');
     if (tp.aba === 'guia') { cont.innerHTML = guiaHTML(); return; }
     const itens = filtrados();
+    if (GELADEIRA.ativo() && GELADEIRA.modo === 'algum') itens.sort((a, b) => GELADEIRA.acertos(b) - GELADEIRA.acertos(a));
     cont.innerHTML = `
       <p class="tp-texto">${esc(TEXTOS()[tp.aba])}</p>
       <div class="tp-contador">${itens.length} ${itens.length === 1 ? 'item' : 'itens'}</div>
@@ -253,6 +255,10 @@ const TEMPEROS = (() => {
           ${fim}
           ${substituicoesHTML(t)}
         </div>
+        <div class="dlg-rodape">
+          <span class="espaco"></span>
+          <button class="btn btn-primario" data-cardapio="t:${t.id}">📅 + Cardápio</button>
+        </div>
       </div>`;
     dlg.dataset.tp = id;
     atualizarDetalhe();
@@ -271,12 +277,15 @@ const TEMPEROS = (() => {
   // ---------- modo da página ----------
 
   function mostrar(modo) {
-    const temperos = modo === 'temperos';
-    document.body.classList.toggle('modo-temperos', temperos);
+    const temperos = modo === 'temperos', cardapio = modo === 'cardapio';
+    document.body.classList.toggle('modo-temperos', temperos || cardapio); // esconde a interface das receitas
+    document.body.classList.toggle('modo-cardapio', cardapio);
     $('#view-temperos').hidden = !temperos;
+    $('#view-cardapio').hidden = !cardapio;
     $$('.troca-modo button').forEach(b => b.classList.toggle('ativo', b.dataset.modo === modo));
     if (temperos) render();
-    const hash = temperos ? '#temperos' : '';
+    if (cardapio) CARDAPIO.render();
+    const hash = temperos ? '#temperos' : cardapio ? '#cardapio' : '';
     if (location.hash !== hash) history.replaceState(null, '', hash || location.pathname + location.search);
     window.scrollTo({ top: 0 });
   }
@@ -319,8 +328,10 @@ const TEMPEROS = (() => {
       atualizarDetalhe();
       renderBarra();
     });
+    GELADEIRA.ouvir(() => { if (!$('#view-temperos').hidden && tp.aba !== 'guia') renderGrade(); });
     if (location.hash === '#temperos') mostrar('temperos');
+    if (location.hash === '#cardapio') mostrar('cardapio');
   }
 
-  return { iniciar, mostrar };
+  return { iniciar, mostrar, abrir, rotulo, itens: ITENS, porId, abaPorId, get fator() { return tp.fator; } };
 })();

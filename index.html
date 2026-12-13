@@ -4,7 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Livro de Receitas</title>
-  <link rel="stylesheet" href="css/style.css?v=7">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Playfair+Display:ital,wght@0,700;1,600&display=swap">
+  <link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
   <header class="topo">
@@ -13,12 +16,14 @@
       <div class="troca-modo" role="tablist">
         <button data-modo="receitas" class="ativo">Receitas</button>
         <button data-modo="temperos">Temperos</button>
+        <button data-modo="cardapio">Cardápio</button>
       </div>
       <div class="busca">
         <input id="busca" type="search" placeholder="Buscar prato, ingrediente, país..." autocomplete="off">
       </div>
       <div class="acoes-topo">
         <button id="btn-menu" class="btn btn-fantasma so-mobile" aria-label="Filtros">☰ Filtros</button>
+        <button id="btn-roleta" class="btn btn-fantasma" title="Sortear um prato">🎲 Sortear</button>
         <button id="btn-backup" class="btn btn-fantasma" title="Exportar / importar">⇅ Backup</button>
         <button id="btn-nova" class="btn btn-primario">+ Nova receita</button>
       </div>
@@ -36,6 +41,11 @@
         <strong>Filtros</strong>
         <button id="fechar-lateral" class="btn-x" aria-label="Fechar">×</button>
       </div>
+
+      <section class="filtro">
+        <h3>🧊 Tenho em casa</h3>
+        <div id="f-geladeira" class="geladeira"></div>
+      </section>
 
       <section class="filtro">
         <h3>Sabor</h3>
@@ -99,8 +109,45 @@
       <input id="tp-busca" class="campo" type="search" placeholder="Buscar tempero, ingrediente..." autocomplete="off">
       <select id="tp-pais" class="campo" aria-label="País"></select>
       <div id="tp-escala"></div>
+      <div class="tp-geladeira-linha"><span>🧊 Tenho em casa</span><div id="tp-geladeira" class="geladeira"></div></div>
     </div>
     <div id="tp-conteudo"></div>
+  </main>
+
+  <!-- Cardápio do mês -->
+  <main id="view-cardapio" class="view-cardapio" hidden>
+    <div class="cd-topo">
+      <div>
+        <h2>Cardápio do mês</h2>
+        <p>Escolha os pratos, ajuste a quantidade de cada um e a lista de compras sai somada.</p>
+      </div>
+      <div id="cd-mes" class="cd-mes">
+        <button data-mes="-1" aria-label="Mês anterior">‹</button>
+        <strong id="cd-mes-nome"></strong>
+        <button data-mes="1" aria-label="Próximo mês">›</button>
+      </div>
+    </div>
+    <div class="cd-colunas">
+      <section class="cd-plano">
+        <div class="cd-add">
+          <input id="cd-busca" class="campo" type="search" placeholder="Adicionar prato ou tempero: busque por nome, país ou ingrediente…" autocomplete="off">
+          <div id="cd-sugestoes" class="cd-sugestoes" hidden></div>
+        </div>
+        <div class="cd-sub"><h3>Pratos</h3><span id="cd-plano-n"></span></div>
+        <div id="cd-itens"></div>
+      </section>
+      <aside class="cd-lista">
+        <div class="cd-sub"><h3>Lista de compras</h3><span id="cd-lista-n"></span></div>
+        <p class="texto-suave pequeno">Marque o que já tem em casa: fica fora do PDF e do copiar. <button id="cd-limpar-marcas" class="link-btn">desmarcar tudo</button></p>
+        <div id="cd-compras"></div>
+        <form id="cd-extra"><input class="campo campo-pequeno" placeholder="+ item avulso (ex.: papel toalha)" maxlength="80"></form>
+        <div class="cd-lista-acoes">
+          <button id="cd-copiar" class="btn btn-fantasma">Copiar lista</button>
+          <button id="cd-pdf-lista" class="btn btn-fantasma">🖨 Lista em PDF</button>
+          <button id="cd-pdf" class="btn btn-primario">🖨 Cardápio em PDF</button>
+        </div>
+      </aside>
+    </div>
   </main>
 
   <!-- Detalhe -->
@@ -209,16 +256,50 @@
     </div>
   </dialog>
 
+  <!-- Roleta -->
+  <dialog id="dlg-roleta" class="dialogo dialogo-largo">
+    <div class="dlg-cab">
+      <h2>🎲 O que vamos comer?</h2>
+      <button type="button" class="btn-x" data-fechar aria-label="Fechar">×</button>
+    </div>
+    <div class="dlg-corpo rl-corpo">
+      <div class="rl-filtros">
+        <div class="rl-campo"><span>De onde</span><div id="rl-fonte" class="rl-seg"></div></div>
+        <div class="rl-campo"><span>Sabor</span><div id="rl-sabor" class="rl-seg"></div></div>
+        <div class="rl-campo"><span>Tipo</span><div id="rl-refeicao" class="pilulas"></div></div>
+        <div class="rl-campo rl-duas">
+          <select id="rl-categoria" class="campo" aria-label="Tipo de comida"></select>
+          <select id="rl-pais" class="campo" aria-label="País"></select>
+        </div>
+        <div class="rl-campo"><span>Tempo</span><div id="rl-tempo" class="rl-seg"></div></div>
+        <div id="rl-casa-bloco" class="rl-campo rl-casa">
+          <label class="check"><input type="checkbox" id="rl-casa"> 🧊 Só com o que tenho em casa</label>
+          <div class="geladeira"></div>
+        </div>
+      </div>
+      <div class="rl-palco">
+        <div id="rl-visor" class="rl-visor"><span class="rl-nome">?</span><span class="rl-pais">Escolha os filtros e gire</span></div>
+        <div id="rl-n" class="rl-n"></div>
+        <button id="rl-girar" type="button" class="btn btn-primario rl-girar">🎲 Girar</button>
+        <div id="rl-resultado"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="impressao" class="impressao"></div>
+
   <datalist id="lista-paises"></datalist>
   <datalist id="lista-regioes"></datalist>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/dados.js?v=7"></script>
-  <script src="js/db.js?v=7"></script>
-  <script src="js/livro.js?v=7"></script>
-  <script src="js/escala.js?v=7"></script>
-  <script src="js/fotos.js?v=7"></script>
-  <script src="js/app.js?v=7"></script>
-  <script src="js/temperos.js?v=7"></script>
+  <script src="js/dados.js?v=9"></script>
+  <script src="js/db.js?v=9"></script>
+  <script src="js/livro.js?v=9"></script>
+  <script src="js/escala.js?v=9"></script>
+  <script src="js/fotos.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
+  <script src="js/temperos.js?v=9"></script>
+  <script src="js/compras.js?v=9"></script>
+  <script src="js/cardapio.js?v=9"></script>
 </body>
 </html>

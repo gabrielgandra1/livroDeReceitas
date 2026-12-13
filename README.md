@@ -71,3 +71,12 @@ O site já vem com o conteúdo do documento "Livro de receitas — temperos e pr
 - **Temperos:** o Capítulo 1 inteiro num lugar só, com a aba **Tudo** como padrão: 160 temperos (frango, carne bovina, porco e peixe), 14 pratos típicos, 11 de ovos e legumes, 17 misturas secas e o guia (técnicas, marinada, conversões, onde comprar). A busca procura em tudo.
 - **Contador de quantidade:** na receita, o − / + muda as porções; nos temperos, muda os kg de proteína. Todas as medidas são recalculadas (ex.: 1,5× o frango = 1,5× cada tempero). Tempo e temperatura não mudam.
 - **Fotos:** os pratos do livro buscam sozinhas a foto do prato na Wikipédia na primeira vez que o site abre com internet. O crédito aparece na foto. Nas suas receitas, use sua própria foto.
+
+## Cardápio, lista de compras, roleta e "tenho em casa"
+
+- **Cardápio** (aba no topo): monte o cardápio do mês com pratos, receitas suas e temperos. Cada item tem quantidade (− / +) e dia opcional. Também dá para usar o botão **+ Cardápio** dentro de qualquer receita ou tempero.
+- **Lista de compras:** soma tudo do mês e separa por seção do mercado (hortifruti, carnes, laticínios, mercearia, temperos). Unidades iguais se somam (g/kg, ml/L, cs/cc); suco de limão vira número de limões. Marque o que já tem em casa: o item sai do PDF e do texto copiado. Dá para incluir itens avulsos.
+- **PDF:** "Cardápio em PDF" gera um menu estilo restaurante; "Lista em PDF" gera a lista para levar ao mercado. Os dois abrem a janela de impressão do navegador; escolha "Salvar como PDF".
+- **Onde fica salvo:** no navegador (localStorage), separado por mês. O backup .json leva o cardápio junto. O GitHub Pages só serve arquivos e não guarda dados de quem usa o site.
+- **🎲 Sortear:** roleta com filtros (minhas receitas ou do livro, doce ou salgado, tipo, tipo de comida, país, tempo e "só com o que tenho em casa").
+- **🧊 Tenho em casa:** digite os ingredientes que você tem (Enter ou vírgula). "Usa todos" mostra o que usa todos eles; "Usa algum" mostra o que usa pelo menos um, com os que mais aproveitam primeiro. Vale para Receitas, Temperos e a roleta. "frango" também acha sobrecoxa e peito; "carne" acha acém, patinho etc.

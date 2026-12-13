@@ -92,6 +92,7 @@ function passa(r, f, ignorar = '') {
   if (ignorar !== 'tempo' && f.tempo && (!r.tempo || r.tempo > f.tempo)) return false;
   if (f.favoritos && !r.favorito) return false;
   if (f.comFoto && !r.imagem) return false;
+  if (!GELADEIRA.passa(r)) return false;
   if (f.busca) {
     const termos = normalizar(f.busca).split(/\s+/);
     if (!termos.every(t => r._busca.includes(t))) return false;
@@ -110,6 +111,7 @@ const ordenadores = {
 function aplicar() {
   const f = estado.filtros;
   estado.resultado = estado.receitas.filter(r => passa(r, f)).sort(ordenadores[estado.ordenar]);
+  if (GELADEIRA.ativo() && GELADEIRA.modo === 'algum') estado.resultado.sort((a, b) => GELADEIRA.acertos(b) - GELADEIRA.acertos(a));
   estado.exibidas = 0;
   $('#grade').innerHTML = '';
   renderMais();
@@ -250,6 +252,7 @@ function renderChipsAtivos() {
   if (f.tempo) chips.push(['tempo', `Até ${formatarTempo(f.tempo)}`]);
   if (f.favoritos) chips.push(['favoritos', '★ Favoritos']);
   if (f.comFoto) chips.push(['comFoto', '📷 Com foto']);
+  if (GELADEIRA.ativo()) chips.push(['geladeira', `🧊 Tenho: ${GELADEIRA.termos.join(', ')}`]);
   $('#chips-ativos').innerHTML = chips.map(([k, t]) => `<button class="chip" data-tirar="${esc(k)}">${esc(t)} ×</button>`).join('');
 }
 
@@ -311,6 +314,7 @@ function abrirDetalhe(id) {
       <div class="dlg-rodape">
         <button class="btn btn-fantasma" onclick="window.print()">🖨 Imprimir</button>
         <span class="espaco"></span>
+        <button class="btn btn-fantasma" data-cardapio="r:${r.id}">📅 + Cardápio</button>
         <button class="btn btn-primario" data-editar="${r.id}">✎ Editar</button>
       </div>
     </div>`;
@@ -475,7 +479,7 @@ async function alternarFavorito(id) {
 // ---------- backup ----------
 
 function exportar() {
-  const dados = { app: 'livro-de-receitas', versao: 1, exportado: new Date().toISOString(), receitas: estado.receitas.map(limparParaSalvar) };
+  const dados = { app: 'livro-de-receitas', versao: 1, exportado: new Date().toISOString(), receitas: estado.receitas.map(limparParaSalvar), cardapio: CARDAPIO.exportar() };
   const blob = new Blob([JSON.stringify(dados)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -489,6 +493,7 @@ async function importar(arquivo) {
     const json = JSON.parse(await arquivo.text());
     const lista = Array.isArray(json) ? json : json.receitas;
     if (!Array.isArray(lista)) throw new Error('Formato inválido');
+    if (json.cardapio) CARDAPIO.importar(json.cardapio);
     const validas = lista
       .filter(r => r && r.nome && r.pais)
       .map(r => ({
@@ -616,6 +621,7 @@ function ligarEventos() {
     else if (k === 'favoritos') { f.favoritos = false; $('#f-favoritos').checked = false; }
     else if (k === 'comFoto') { f.comFoto = false; $('#f-com-foto').checked = false; }
     else if (k === 'tempo') f.tempo = 0;
+    else if (k === 'geladeira') { $('[data-gel-limpar]')?.click(); return; }
     else f[k] = '';
     aplicar();
   });
@@ -756,8 +762,12 @@ async function iniciar() {
   ligarEventos();
 
   await arrumarBanco();
+  GELADEIRA.iniciar();
+  GELADEIRA.ouvir(aplicar);
   await carregar();
   TEMPEROS.iniciar();
+  CARDAPIO.iniciar();
+  ROLETA.iniciar();
 }
 
 iniciar().catch(e => {
