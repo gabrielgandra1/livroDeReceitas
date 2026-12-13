@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Playfair+Display:ital,wght@0,700;1,600&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=9">
+  <link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
   <header class="topo">
@@ -102,7 +102,7 @@
   <main id="view-temperos" class="view-temperos" hidden>
     <div class="tp-hero">
       <h2>Temperos do mundo</h2>
-      <p>Capítulo 1 do livro, tudo num lugar: temperos para 1 kg de proteína, pratos, misturas e o guia. Ajuste a quantidade e todas as medidas mudam junto.</p>
+      <p>Capítulo 1 do livro, tudo num lugar: temperos para 1 kg de proteína, ovos e legumes, misturas e o guia. Ajuste a quantidade e todas as medidas mudam junto.</p>
     </div>
     <nav id="tp-abas" class="tp-abas" aria-label="Proteína"></nav>
     <div id="tp-barra" class="tp-barra">
@@ -230,6 +230,7 @@
       </div>
       <div class="dlg-rodape">
         <button type="button" id="btn-excluir" class="btn btn-perigo" hidden>Excluir</button>
+        <button type="button" id="btn-desfazer" class="btn btn-fantasma" hidden>↺ Versão do livro</button>
         <span class="espaco"></span>
         <button type="button" class="btn btn-fantasma" data-fechar>Cancelar</button>
         <button type="submit" class="btn btn-primario">Salvar</button>
@@ -244,13 +245,14 @@
       <button type="button" class="btn-x" data-fechar aria-label="Fechar">×</button>
     </div>
     <div class="dlg-corpo">
-      <p class="texto-suave">As receitas ficam salvas neste navegador. Exporte de vez em quando para não perder nada, ou para levar para outro computador.</p>
+      <p class="texto-suave">As receitas do livro já vêm com o site. As suas receitas, favoritos, edições e o cardápio ficam salvos neste navegador. Exporte de vez em quando para não perder nada, ou para levar para outro computador.</p>
       <div class="pilha">
         <button id="exportar" class="btn btn-primario">⬇ Exportar tudo (.json)</button>
         <label class="btn btn-fantasma">⬆ Importar arquivo .json
           <input id="importar" type="file" accept="application/json,.json" hidden>
         </label>
         <label class="check"><input type="checkbox" id="importar-substituir"> Substituir tudo ao importar (senão, mescla)</label>
+        <button id="restaurar-ocultas" class="btn btn-fantasma" hidden></button>
       </div>
       <p id="info-armazenamento" class="texto-suave pequeno"></p>
     </div>
@@ -292,14 +294,15 @@
   <datalist id="lista-regioes"></datalist>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/dados.js?v=9"></script>
-  <script src="js/db.js?v=9"></script>
-  <script src="js/livro.js?v=9"></script>
-  <script src="js/escala.js?v=9"></script>
-  <script src="js/fotos.js?v=9"></script>
-  <script src="js/app.js?v=9"></script>
-  <script src="js/temperos.js?v=9"></script>
-  <script src="js/compras.js?v=9"></script>
-  <script src="js/cardapio.js?v=9"></script>
+  <script src="js/dados.js?v=11"></script>
+  <script src="js/db.js?v=11"></script>
+  <script src="js/livro.js?v=11"></script>
+  <script src="js/receitas-livro.js?v=11"></script>
+  <script src="js/escala.js?v=11"></script>
+  <script src="js/fotos.js?v=11"></script>
+  <script src="js/app.js?v=11"></script>
+  <script src="js/temperos.js?v=11"></script>
+  <script src="js/compras.js?v=11"></script>
+  <script src="js/cardapio.js?v=11"></script>
 </body>
 </html>

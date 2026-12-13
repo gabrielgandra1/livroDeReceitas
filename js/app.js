@@ -122,7 +122,7 @@ function aplicar() {
   $('#vazio').hidden = n > 0;
   $('#vazio-texto').innerHTML = estado.receitas.length
     ? 'Nenhuma receita encontrada com esses filtros.'
-    : 'Seu livro ainda não tem receitas de pratos.<br>Os temperos e o Capítulo 1 inteiro estão na aba <a href="#temperos" onclick="TEMPEROS.mostrar(\'temperos\');return false">Temperos</a>.';
+    : 'Nenhuma receita por aqui.';
 }
 
 // ---------- renderização ----------
@@ -295,6 +295,7 @@ function abrirDetalhe(id) {
           ${r.refeicao ? `<span class="tag">${esc(refPorId[r.refeicao]?.nome || r.refeicao)}</span>` : ''}
           ${r.tempo ? `<span class="tag">⏱ ${formatarTempo(r.tempo)}</span>` : ''}
           ${r.dificuldade ? `<span class="tag">📊 ${esc(r.dificuldade)}</span>` : ''}
+          ${r.livro ? `<span class="tag">📖 ${esc(CAP_NOME[r.livro] || 'Cap. ' + r.livro)}${r.editado ? ' · editada por você' : ''}</span>` : ''}
         </div>
         <div class="detalhe-colunas">
           <section>
@@ -324,6 +325,7 @@ function abrirDetalhe(id) {
 }
 
 function rotuloPorcoes(r, fator) {
+  if (r.rendimento) return `${formatarMedida(r.rendimento.n * fator)} ${r.rendimento.unidade}`;
   if (r.porcoes) {
     const n = r.porcoes * fator;
     return `${formatarMedida(n)} ${n === 1 ? 'porção' : 'porções'}`;
@@ -349,6 +351,8 @@ function abrirForm(r = null) {
   estado.editando = r;
   $('#form-titulo').textContent = r ? 'Editar receita' : 'Nova receita';
   $('#btn-excluir').hidden = !r;
+  $('#btn-excluir').textContent = r?.livro ? 'Tirar da lista' : 'Excluir';
+  $('#btn-desfazer').hidden = !r?.editado;
 
   if (r) {
     form.nome.value = r.nome;
@@ -444,6 +448,7 @@ async function salvarForm(ev) {
     credito: estado.imagemForm && estado.imagemForm === base.imagem ? base.credito : undefined,
     atualizado: Date.now(),
   };
+  if (r.livro) { r.editado = true; r.meta = undefined; }
   await DB.salvar(r);
   const i = estado.receitas.findIndex(x => x.id === r.id);
   prepararReceita(r);
@@ -456,18 +461,48 @@ async function salvarForm(ev) {
 
 async function excluirAtual() {
   const r = estado.editando;
-  if (!r || !confirm(`Excluir “${r.nome}”? Não dá para desfazer.`)) return;
-  await DB.excluir(r.id);
+  if (!r) return;
+  if (r.livro) {
+    // Receita do livro: tira da lista (dá para trazer de volta no Backup)
+    if (!confirm(`Tirar “${r.nome}” da sua lista? Dá para trazer de volta em Backup.`)) return;
+    await DB.salvar({ id: r.id, meta: true, oculto: true });
+  } else {
+    if (!confirm(`Excluir “${r.nome}”? Não dá para desfazer.`)) return;
+    await DB.excluir(r.id);
+  }
   estado.receitas = estado.receitas.filter(x => x.id !== r.id);
   $('#dlg-form').close();
   aplicar();
-  toast('Receita excluída');
+  toast(r.livro ? 'Receita tirada da lista' : 'Receita excluída');
+}
+
+async function desfazerEdicao() {
+  const r = estado.editando;
+  if (!r?.livro || !confirm(`Voltar “${r.nome}” para a versão do livro? Suas mudanças nela se perdem.`)) return;
+  await DB.salvar({ id: r.id, meta: true, favorito: !!r.favorito });
+  $('#dlg-form').close();
+  await carregar();
+  toast('Receita voltou para a versão do livro');
+}
+
+async function restaurarOcultas() {
+  const ocultas = (await DB.todas()).filter(x => x.meta && x.oculto);
+  for (const x of ocultas) await DB.excluir(x.id);
+  await carregar();
+  infoArmazenamento();
+  toast(`${ocultas.length} receitas do livro de volta`);
 }
 
 async function alternarFavorito(id) {
   const r = estado.receitas.find(x => x.id === id);
   if (!r) return;
   r.favorito = !r.favorito;
+  if (r.livro && !r.editado) {
+    await DB.salvar({ id: r.id, meta: true, favorito: r.favorito });
+    $$(`[data-fav="${id}"]`).forEach(b => { b.classList.toggle('ativo', r.favorito); b.textContent = r.favorito ? '★' : '☆'; });
+    if (estado.filtros.favoritos) aplicar();
+    return;
+  }
   await DB.salvar(limparParaSalvar(r));
   $$(`[data-fav="${id}"]`).forEach(b => {
     b.classList.toggle('ativo', r.favorito);
@@ -478,8 +513,8 @@ async function alternarFavorito(id) {
 
 // ---------- backup ----------
 
-function exportar() {
-  const dados = { app: 'livro-de-receitas', versao: 1, exportado: new Date().toISOString(), receitas: estado.receitas.map(limparParaSalvar), cardapio: CARDAPIO.exportar() };
+async function exportar() {
+  const dados = { app: 'livro-de-receitas', versao: 2, exportado: new Date().toISOString(), receitas: await DB.todas(), cardapio: CARDAPIO.exportar() };
   const blob = new Blob([JSON.stringify(dados)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -494,8 +529,9 @@ async function importar(arquivo) {
     const lista = Array.isArray(json) ? json : json.receitas;
     if (!Array.isArray(lista)) throw new Error('Formato inválido');
     if (json.cardapio) CARDAPIO.importar(json.cardapio);
+    const metas = lista.filter(r => r && r.meta && r.id);
     const validas = lista
-      .filter(r => r && r.nome && r.pais)
+      .filter(r => r && !r.meta && r.nome && r.pais)
       .map(r => ({
         ...limparParaSalvar(r),
         id: r.id || novoId(),
@@ -507,10 +543,11 @@ async function importar(arquivo) {
         preparo: Array.isArray(r.preparo) ? r.preparo : linhas(r.preparo || ''),
       }));
     if ($('#importar-substituir').checked) {
-      if (!confirm(`Isso apaga as ${estado.receitas.length} receitas atuais e coloca ${validas.length} no lugar. Continuar?`)) return;
+      const minhas = estado.receitas.filter(r => !r.livro).length;
+      if (!confirm(`Isso apaga as suas ${minhas} receitas (e o que você mudou nas do livro) e coloca ${validas.length} no lugar. Continuar?`)) return;
       await DB.limpar();
     }
-    await DB.salvarVarias(validas);
+    await DB.salvarVarias([...validas, ...metas]);
     await carregar();
     $('#dlg-backup').close();
     toast(`${validas.length} receitas importadas`);
@@ -521,8 +558,11 @@ async function importar(arquivo) {
 
 async function infoArmazenamento() {
   const el = $('#info-armazenamento');
-  const fotos = estado.receitas.filter(r => r.imagem).length;
-  let txt = `${estado.receitas.length} receitas, ${fotos} com foto.`;
+  const minhas = estado.receitas.filter(r => !r.livro).length;
+  let txt = `${minhas} receitas suas e ${estado.receitas.length - minhas} do livro.`;
+  const ocultas = (await DB.todas()).filter(x => x.meta && x.oculto).length;
+  $('#restaurar-ocultas').hidden = !ocultas;
+  $('#restaurar-ocultas').textContent = `↺ Trazer de volta ${ocultas} receita${ocultas === 1 ? '' : 's'} do livro que você tirou`;
   if (navigator.storage?.estimate) {
     const { usage, quota } = await navigator.storage.estimate();
     txt += ` Usando ${(usage / 1048576).toFixed(1)} MB de ${(quota / 1048576 / 1024).toFixed(1)} GB disponíveis.`;
@@ -668,6 +708,8 @@ function ligarEventos() {
   form.addEventListener('submit', salvarForm);
   form.pais.addEventListener('input', e => atualizarRegioesForm(e.target.value.trim()));
   $('#btn-excluir').addEventListener('click', excluirAtual);
+  $('#btn-desfazer').addEventListener('click', desfazerEdicao);
+  $('#restaurar-ocultas').addEventListener('click', restaurarOcultas);
 
   // Imagem: clique, arrastar, colar, URL
   $('#input-imagem').addEventListener('change', e => { receberArquivo(e.target.files[0]); e.target.value = ''; });
@@ -718,11 +760,42 @@ function limparFiltros() {
 
 // ---------- início ----------
 
+// Receitas do livro (caps. 2 a 10) vêm do arquivo; o banco guarda as suas receitas
+// e, para as do livro, só o que você mudou (favorito, oculta, ou a receita editada).
+const CAP_NOME = Object.fromEntries(CAPITULOS.map(c => [c.n, c.titulo]));
+
 async function carregar() {
-  estado.receitas = (await DB.todas()).map(prepararReceita);
+  const banco = await DB.todas();
+  const porId = Object.fromEntries(banco.map(r => [r.id, r]));
+  const livro = [];
+  for (const base of RECEITAS_LIVRO) {
+    const salvo = porId[base.id];
+    if (salvo?.oculto) continue;
+    let r;
+    if (salvo && !salvo.meta) r = { ...salvo, livro: base.livro, editado: true };
+    else {
+      r = { ...base, favorito: !!salvo?.favorito };
+      const f = FOTOS.foto(base.id, base.wiki, fotoLivroChegou);
+      if (f?.url) { r.imagem = f.url; r.credito = { fonte: 'Wikipédia', url: f.pagina }; }
+      else if (f?.tentado) r.fotoTentada = true;
+    }
+    livro.push(r);
+  }
+  const ids = new Set(RECEITAS_LIVRO.map(r => r.id));
+  const minhas = banco.filter(r => !r.meta && !ids.has(r.id));
+  estado.receitas = [...minhas, ...livro].map(prepararReceita);
+  GELADEIRA.recalcular();
   atualizarDatalists();
   aplicar();
-  FOTOS.carregarFaltando(estado.receitas, fotoChegou);
+  FOTOS.carregarFaltando(minhas, fotoChegou);
+}
+
+function fotoLivroChegou(id, f) {
+  const r = estado.receitas.find(x => x.id === id);
+  if (!r || r.editado) return;
+  if (f?.url) { r.imagem = f.url; r.credito = { fonte: 'Wikipédia', url: f.pagina }; }
+  else r.fotoTentada = true;
+  fotoChegou(r);
 }
 
 // Troca a capa pela foto assim que ela chega, sem redesenhar a lista.
@@ -737,7 +810,7 @@ function fotoChegou(r) {
     img.onload = () => el.replaceWith(img);
     img.src = r.imagem;
   });
-  if (estado.filtros.comFoto) aplicar();
+  if (estado.filtros.comFoto) { clearTimeout(fotoChegou.t); fotoChegou.t = setTimeout(aplicar, 400); }
 }
 
 // Limpeza única: o Cap. 1 (temperos e os pratos que vêm junto) fica todo na aba

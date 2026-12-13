@@ -90,6 +90,11 @@ const PAISES = {
   'Áustria':         { bandeira: '🇦🇹', regioes: [] },
   'Porto Rico':      { bandeira: '🇵🇷', regioes: [] },
   'Jamaica':         { bandeira: '🇯🇲', regioes: [] },
+  'Austrália':       { bandeira: '🇦🇺', regioes: [] },
+  'Ucrânia':         { bandeira: '🇺🇦', regioes: [] },
+  'Singapura':       { bandeira: '🇸🇬', regioes: [] },
+  'África Ocidental': { bandeira: '🌍', regioes: [] },
+  'Oriente Médio':   { bandeira: '🌍', regioes: [] },
   'Hungria':         { bandeira: '🇭🇺', regioes: [] },
 };
 

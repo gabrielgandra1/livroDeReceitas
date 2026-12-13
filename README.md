@@ -67,10 +67,10 @@ Ilustrações das categorias: [Fluent Emoji](https://github.com/microsoft/fluent
 
 O site já vem com o conteúdo do documento "Livro de receitas — temperos e pratos do mundo":
 
-- **Receitas:** fica vazia para os seus pratos. O Capítulo 1 não entra aqui.
-- **Temperos:** o Capítulo 1 inteiro num lugar só, com a aba **Tudo** como padrão: 160 temperos (frango, carne bovina, porco e peixe), 14 pratos típicos, 11 de ovos e legumes, 17 misturas secas e o guia (técnicas, marinada, conversões, onde comprar). A busca procura em tudo.
+- **Receitas:** as 308 receitas dos capítulos 2 a 10 (`js/receitas-livro.js`) mais as suas. As do livro vêm com o site: favoritar guarda só o favorito; editar guarda uma cópia sua (dá para voltar à versão do livro); "Tirar da lista" esconde a receita, e o Backup traz de volta.
+- **Temperos:** o Capítulo 1 inteiro num lugar só, com a aba **Tudo** como padrão: 160 temperos (frango, carne bovina, porco e peixe), 11 de ovos e legumes, 17 misturas secas e o guia (técnicas, marinada, conversões, onde comprar). A busca procura em tudo.
 - **Contador de quantidade:** na receita, o − / + muda as porções; nos temperos, muda os kg de proteína. Todas as medidas são recalculadas (ex.: 1,5× o frango = 1,5× cada tempero). Tempo e temperatura não mudam.
-- **Fotos:** os pratos do livro buscam sozinhas a foto do prato na Wikipédia na primeira vez que o site abre com internet. O crédito aparece na foto. Nas suas receitas, use sua própria foto.
+- **Fotos:** os pratos do livro buscam sozinhos a foto na Wikipédia (pesquisa pelo nome do prato) na primeira vez que o site abre com internet. O crédito aparece na foto. Nas suas receitas, use sua própria foto.
 
 ## Cardápio, lista de compras, roleta e "tenho em casa"
 
@@ -79,4 +79,8 @@ O site já vem com o conteúdo do documento "Livro de receitas — temperos e pr
 - **PDF:** "Cardápio em PDF" gera um menu estilo restaurante; "Lista em PDF" gera a lista para levar ao mercado. Os dois abrem a janela de impressão do navegador; escolha "Salvar como PDF".
 - **Onde fica salvo:** no navegador (localStorage), separado por mês. O backup .json leva o cardápio junto. O GitHub Pages só serve arquivos e não guarda dados de quem usa o site.
 - **🎲 Sortear:** roleta com filtros (minhas receitas ou do livro, doce ou salgado, tipo, tipo de comida, país, tempo e "só com o que tenho em casa").
-- **🧊 Tenho em casa:** digite os ingredientes que você tem (Enter ou vírgula). "Usa todos" mostra o que usa todos eles; "Usa algum" mostra o que usa pelo menos um, com os que mais aproveitam primeiro. Vale para Receitas, Temperos e a roleta. "frango" também acha sobrecoxa e peito; "carne" acha acém, patinho etc.
+- **🧊 Tenho em casa:** digite e escolha um ingrediente da lista de sugestões, tirada das receitas (setas e Enter, ou clique). A lista é a mesma em Receitas, Temperos e na roleta. "Usa todos" mostra o que usa todos eles; "Usa algum" mostra o que usa pelo menos um, com os que mais aproveitam primeiro. Vale para Receitas, Temperos e a roleta. "frango" também acha sobrecoxa e peito; "carne" acha acém, patinho etc.
+
+### Atualizar o livro
+
+Os capítulos vêm do documento do Claude. Para atualizar: exporte cada capítulo em Markdown (Cap1.md … Cap10.md numa pasta) e rode os conversores da pasta `tools/`: `python3 tools/conv.py caps/Cap1.md livro.json && python3 tools/gen.py livro.json js/livro.js` e `python3 tools/conv2.py caps js/receitas-livro.js`, que geram `js/livro.js` e `js/receitas-livro.js`.

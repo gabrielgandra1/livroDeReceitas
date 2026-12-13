@@ -9,7 +9,6 @@ const TEMPEROS = (() => {
     { id: 'bovina', nome: 'Carne bovina', img: 'tp-bovina', sal: 12 },
     { id: 'porco', nome: 'Porco', img: 'tp-porco', sal: 12 },
     { id: 'peixe', nome: 'Peixe', img: 'tp-peixe', sal: 10 },
-    { id: 'pratos', nome: 'Pratos típicos', img: 'todas' },
     { id: 'ovos', nome: 'Ovos e legumes', img: 'vegetariano' },
     { id: 'misturas', nome: 'Misturas secas', img: 'tp-misturas' },
     { id: 'guia', nome: 'Guia', img: 'tp-guia' },
@@ -131,7 +130,7 @@ const TEMPEROS = (() => {
   const TEXTOS = () => ({
     frango: LIVRO.temperosTexto.frango, bovina: LIVRO.temperosTexto.bovina, porco: LIVRO.temperosTexto.porco,
     peixe: LIVRO.temperosTexto.peixe, misturas: LIVRO.misturasTexto, pratos: LIVRO.pratosTexto, ovos: LIVRO.ovosTexto,
-    tudo: 'Todo o Capítulo 1 numa lista só: temperos para frango, carne bovina, porco e peixe (cada um para 1 kg), pratos típicos, ovos e legumes e misturas secas. Use a busca ou escolha um grupo acima.',
+    tudo: 'Todo o Capítulo 1 numa lista só: temperos para frango, carne bovina, porco e peixe (cada um para 1 kg), ovos e legumes e misturas secas. Os pratos estão na aba Receitas. Use a busca ou escolha um grupo acima.',
   });
 
   function renderGrade() {

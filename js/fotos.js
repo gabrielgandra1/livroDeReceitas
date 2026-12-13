@@ -8,15 +8,50 @@ const FOTOS = (() => {
   const fila = [];
   const pendentes = new Set();
   let ativos = 0;
+  // fila para as fotos do livro: no máximo 4 buscas ao mesmo tempo
+  const filaFotos = [];
+  let rodando = 0;
+  function rodarFila() {
+    while (rodando < 4 && filaFotos.length) {
+      rodando++;
+      filaFotos.shift()().finally(() => { rodando--; rodarFila(); });
+    }
+  }
+
+  // "busca:pt:Termo": pesquisa na Wikipédia e usa a foto do primeiro artigo.
+  async function pesquisar(lang, termo) {
+    const url = `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search` +
+      `&gsrsearch=${encodeURIComponent(termo)}&gsrlimit=1&prop=pageimages|info&piprop=original|thumbnail&pithumbsize=900&inprop=url`;
+    const resp = await fetch(url);
+    if (!resp.ok) return null;
+    const pag = Object.values((await resp.json()).query?.pages || {})[0];
+    if (!pag) return null;
+    let foto = pag.original?.source;
+    if (pag.thumbnail?.source && (pag.original?.width || 0) > 1200) foto = pag.thumbnail.source;
+    foto ||= pag.thumbnail?.source;
+    if (!foto || /\.svg/i.test(foto)) return null;
+    return { url: foto, pagina: pag.fullurl || '', titulo: pag.title };
+  }
 
   async function buscar(titulos) {
     for (const t of titulos) {
+      if (t.startsWith('busca:')) {
+        const [, lang, ...termo] = t.split(':');
+        try {
+          const achou = await pesquisar(lang, termo.join(':'));
+          if (achou) return achou;
+        } catch (e) {
+          return undefined; // sem internet
+        }
+        continue;
+      }
       const [lang, ...resto] = t.split(':');
       const titulo = resto.join(':').replace(/ /g, '_');
       try {
         const resp = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(titulo)}`);
         if (!resp.ok) continue;
         const j = await resp.json();
+        if (j.type === 'disambiguation') continue;
         const orig = j.originalimage, mini = j.thumbnail;
         if (!orig && !mini) continue;
         // Imagens grandes: pede uma versão de 900 px (mais leve).
@@ -69,15 +104,17 @@ const FOTOS = (() => {
       let salvo = null;
       try { salvo = JSON.parse(localStorage.getItem(chave) || 'null'); } catch (e) { /* ignora */ }
       if (salvo?.url) return salvo;
-      if (!wiki?.length || (salvo?.tentado && Date.now() - salvo.tentado < TENTAR_DE_NOVO)) return null;
+      if (!wiki?.length) return null;
+      if (salvo?.tentado && Date.now() - salvo.tentado < TENTAR_DE_NOVO) return salvo;
       if (!pendentes.has(id)) {
         pendentes.add(id);
-        buscar(wiki).then(achou => {
+        filaFotos.push(() => buscar(wiki).then(achou => {
           if (achou === undefined) return;
           const valor = achou ? { url: achou.url, pagina: achou.pagina } : { tentado: Date.now() };
           try { localStorage.setItem(chave, JSON.stringify(valor)); } catch (e) { /* cheio */ }
           aoAchar(id, achou ? valor : null);
-        }).finally(() => pendentes.delete(id));
+        }).finally(() => pendentes.delete(id)));
+        rodarFila();
       }
       return null;
     },

@@ -23,6 +23,46 @@ const GELADEIRA = (() => {
 
   const ativo = () => g.termos.length > 0;
 
+  // ---------- sugestões: ingredientes que existem nas receitas ----------
+  let vocab = null;
+  function vocabulario() {
+    if (vocab) return vocab;
+    const conta = new Map();
+    const fontes = [...estado.receitas, ...TEMPEROS.itens];
+    for (const r of fontes) {
+      const nomes = new Set();
+      for (const l of r.lista || r.ingredientes || []) {
+        const n = COMPRAS.nomeBase(l);
+        if (n) nomes.add(n);
+      }
+      if (r.tipo === 'tempero') nomes.add(PROT[r.aba]);
+      nomes.forEach(n => conta.set(n, (conta.get(n) || 0) + 1));
+    }
+    // termos amplos que acham vários cortes (ver SINONIMOS)
+    Object.keys(SINONIMOS).forEach(k => conta.set(k, Math.max(conta.get(k) || 0, fontes.filter(r => acertosDe(r, [k])).length)));
+    vocab = [...conta.entries()].map(([nome, n]) => ({ nome, n, chave: normalizar(nome) })).sort((a, b) => b.n - a.n);
+    return vocab;
+  }
+
+  function sugestoes(txt) {
+    const t = normalizar(txt);
+    if (!t) return [];
+    const ja = new Set(g.termos.map(normalizar));
+    const lista = vocabulario().filter(v => !ja.has(v.chave));
+    const comeca = lista.filter(v => v.chave.startsWith(t) || v.chave.includes(' ' + t));
+    const contem = lista.filter(v => !comeca.includes(v) && v.chave.includes(t));
+    return [...comeca, ...contem].slice(0, 8);
+  }
+
+  function mostrarSugestoes(inp) {
+    const caixa = inp.closest('.gel-caixa');
+    let el = $('.gel-sug', caixa);
+    const itens = sugestoes(inp.value);
+    if (!itens.length) { el?.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.className = 'gel-sug'; caixa.append(el); }
+    el.innerHTML = itens.map((v, i) => `<button type="button" class="${i === 0 ? 'ativo' : ''}" data-gel-add="${esc(v.nome)}"><span>${esc(v.nome)}</span><em>${v.n} ${v.n === 1 ? 'receita' : 'receitas'}</em></button>`).join('');
+  }
+
   function texto(obj) {
     if (cache.has(obj)) return cache.get(obj);
     const linhas = obj.lista || obj.ingredientes || [];
@@ -33,9 +73,10 @@ const GELADEIRA = (() => {
   }
 
   // Quantos dos ingredientes que tenho a receita usa.
-  function acertos(obj) {
+  const acertos = obj => acertosDe(obj, g.termos);
+  function acertosDe(obj, termos) {
     const t = texto(obj);
-    return g.termos.filter(termo => {
+    return termos.filter(termo => {
       const r = COMPRAS.raiz(termo);
       return (SINONIMOS[r] || [r]).some(alt => t.includes(alt));
     }).length;
@@ -88,17 +129,42 @@ const GELADEIRA = (() => {
     document.addEventListener('keydown', e => {
       const inp = e.target.closest?.('.gel-input');
       if (!inp) return;
-      if (e.key === 'Enter' || e.key === ',') {
+      const sug = $('.gel-sug', inp.closest('.geladeira'));
+      if (sug && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
         e.preventDefault();
-        if (inp.value.trim()) adicionar(inp.value);
+        const bs = $$('button', sug);
+        const i = bs.findIndex(b => b.classList.contains('ativo'));
+        const j = (i + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length;
+        bs.forEach((b, k) => b.classList.toggle('ativo', k === j));
+        return;
+      }
+      if (e.key === 'Escape' && sug) { sug.remove(); return; }
+      if (e.key === 'Enter' || e.key === ',' || e.key === 'Tab') {
+        const escolhido = sug && $('button.ativo', sug);
+        if (e.key === 'Tab' && !escolhido) return;
+        e.preventDefault();
+        if (escolhido) adicionar(escolhido.dataset.gelAdd);
+        else if (inp.value.trim()) adicionar(inp.value);
       } else if (e.key === 'Backspace' && !inp.value && g.termos.length) {
         g.termos.pop();
         salvar();
       }
     });
+    document.addEventListener('input', e => {
+      const inp = e.target.closest?.('.gel-input');
+      if (inp) mostrarSugestoes(inp);
+    });
+    // mousedown: escolhe antes de o campo perder o foco
+    document.addEventListener('mousedown', e => {
+      const b = e.target.closest('[data-gel-add]');
+      if (b) { e.preventDefault(); adicionar(b.dataset.gelAdd); }
+    });
     document.addEventListener('focusout', e => {
       const inp = e.target.closest?.('.gel-input');
-      if (inp && inp.value.trim()) adicionar(inp.value);
+      if (inp) setTimeout(() => {
+        const caixa = inp.closest('.gel-caixa');
+        if (caixa && !caixa.contains(document.activeElement)) caixa.querySelector('.gel-sug')?.remove();
+      }, 150);
     });
     document.addEventListener('click', e => {
       const caixa = e.target.closest('.gel-caixa');
@@ -111,7 +177,7 @@ const GELADEIRA = (() => {
     });
   }
 
-  return { iniciar, ativo, passa, acertos, ouvir: f => ouvintes.push(f), get modo() { return g.modo; }, get termos() { return g.termos; } };
+  return { iniciar, ativo, passa, acertos, recalcular: () => { vocab = null; }, ouvir: f => ouvintes.push(f), get modo() { return g.modo; }, get termos() { return g.termos; } };
 })();
 
 // ---------- pratos de todas as fontes ----------
@@ -120,20 +186,32 @@ const PRATOS = (() => {
   const PROT = { frango: 'frango', bovina: 'carne bovina', porco: 'carne de porco', peixe: 'peixe' };
 
   function daReceita(r) {
-    return { ref: 'r:' + r.id, tipo: 'receita', obj: r, nome: r.nome, pais: r.pais, regiao: r.regiao, sabor: r.sabor, categoria: r.categoria, refeicao: r.refeicao, tempo: r.tempo, grupo: 'Minhas receitas', linhas: r.ingredientes || [] };
+    const grupo = r.livro ? `Cap. ${r.livro} · ${catPorId[r.categoria]?.nome || ''}` : 'Minhas receitas';
+    return { ref: 'r:' + r.id, tipo: 'receita', obj: r, nome: r.nome, pais: r.pais, regiao: r.regiao, sabor: r.sabor, categoria: r.categoria, refeicao: r.refeicao, tempo: r.tempo, grupo, livro: !!r.livro || undefined, linhas: r.ingredientes || [] };
   }
 
   function doLivro(t) {
     const aba = TEMPEROS.abaPorId[t.aba];
     const base = { ref: 't:' + t.id, tipo: t.tipo, obj: t, nome: t.nome, pais: t.pais, regiao: t.regiao, grupo: aba.nome };
-    if (t.tipo === 'prato') return { ...base, sabor: t.sabor, categoria: t.categoria, refeicao: t.refeicao, tempo: t.tempo, linhas: t.lista || [] };
+    if (t.tipo === 'prato') return { ...base, livro: true, sabor: t.sabor, categoria: t.categoria, refeicao: t.refeicao, tempo: t.tempo, linhas: t.lista || [] };
     if (t.tipo === 'tempero') return { ...base, grupo: 'Tempero · ' + aba.nome, linhas: [`1 kg de ${PROT[t.aba]}`, ...(t.lista || [])] };
     return { ...base, linhas: t.lista || [] };
   }
 
   const todos = () => [...estado.receitas.map(daReceita), ...TEMPEROS.itens.map(doLivro)];
 
+  // Pratos típicos que saíram do Cap. 1 e foram para os capítulos 2 a 10
+  const MUDOU = {
+    'livro-jerk': 'cap2-frango-jerk', 'livro-larb': 'cap2-larb-de-frango', 'livro-frango-gochujang': 'cap2-frango-frito-com-gochujang',
+    'livro-shakshuka': 'cap8-shakshuka-com-za-atar', 'livro-dal': 'cap6-dal-tadka', 'livro-milanesa-napolitana': 'cap2-milanesa-napolitana',
+    'livro-chili': 'cap3-chili-com-carne', 'livro-arroz-frito': 'cap6-arroz-frito', 'livro-goulash': 'cap3-goulash', 'livro-falafel': 'cap8-falafel',
+    'livro-lomo-saltado': 'cap3-lomo-saltado', 'livro-okonomiyaki': 'cap8-okonomiyaki-de-repolho', 'livro-adobo-porco': 'cap3-adobo-de-porco',
+    'livro-ratatouille': 'cap8-ratatouille',
+  };
+  const atualizarRef = ref => (ref.startsWith('t:') && MUDOU[ref.slice(2)] ? 'r:' + MUDOU[ref.slice(2)] : ref);
+
   function achar(ref) {
+    ref = atualizarRef(ref);
     if (ref.startsWith('r:')) {
       const r = estado.receitas.find(x => x.id === ref.slice(2));
       return r ? daReceita(r) : null;
@@ -537,7 +615,8 @@ const ROLETA = (() => {
   function candidatos(ignorar = '') {
     return PRATOS.todos().filter(p => {
       if (p.tipo !== 'receita' && p.tipo !== 'prato') return false;
-      if (r.fonte && p.tipo !== r.fonte) return false;
+      if (r.fonte === 'minhas' && p.livro) return false;
+      if (r.fonte === 'livro' && !p.livro) return false;
       if (r.sabor && p.sabor !== r.sabor) return false;
       if (r.refeicoes.size && !r.refeicoes.has(p.refeicao)) return false;
       if (r.categoria && p.categoria !== r.categoria) return false;
@@ -551,7 +630,7 @@ const ROLETA = (() => {
   function renderFiltros() {
     const dlg = $('#dlg-roleta');
     const seg = (nome, valor, opcoes) => opcoes.map(([v, t]) => `<button type="button" data-rl="${nome}" data-v="${v}" class="${String(valor) === String(v) ? 'ativo' : ''}">${t}</button>`).join('');
-    $('#rl-fonte', dlg).innerHTML = seg('fonte', r.fonte, [['', 'Tudo'], ['receita', 'Minhas receitas'], ['prato', 'Do livro']]);
+    $('#rl-fonte', dlg).innerHTML = seg('fonte', r.fonte, [['', 'Tudo'], ['minhas', 'Minhas receitas'], ['livro', 'Do livro']]);
     $('#rl-sabor', dlg).innerHTML = seg('sabor', r.sabor, [['', 'Tanto faz'], ['salgado', '🧂 Salgado'], ['doce', '🍬 Doce']]);
     $('#rl-tempo', dlg).innerHTML = seg('tempo', r.tempo, TEMPOS.map(t => [t.id, t.nome]));
     $('#rl-refeicao', dlg).innerHTML = REFEICOES.map(x => `<button type="button" class="pilula ${r.refeicoes.has(x.id) ? 'ativo' : ''}" data-rl="refeicao" data-v="${x.id}">${esc(x.nome)}</button>`).join('');

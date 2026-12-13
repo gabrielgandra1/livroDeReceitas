@@ -145,5 +145,14 @@ const COMPRAS = (() => {
     return secoes;
   }
 
-  return { ler, somar, raiz, formatar };
+  // "2 cebolas (300 g) picadas" -> "cebola"; "azeite ou óleo" -> "azeite"
+  function nomeBase(linha) {
+    const l = ler(linha);
+    if (!l || !l.nome) return '';
+    const n = singularTexto(l.nome.split(/\s+(?:ou|e|com|como|para|bem|já|sem|temperad\w*|deixad\w*)(?:\s+|$)/i)[0]).toLowerCase().trim();
+    if (/^(?:o|a|os|as|um|uma|mais|mesmo|metade|resto|restante)\s/.test(n)) return '';
+    return n.length >= 3 && n.length <= 28 && !/^\d/.test(n) ? n : '';
+  }
+
+  return { ler, somar, raiz, formatar, nomeBase };
 })();
